@@ -201,6 +201,16 @@ p{margin:0}
 @media (max-width:860px){.span-2{grid-column:span 3}}
 @media (max-width:600px){.span-3,.span-2{grid-column:span 6}}
 
+.brainsim{flex-direction:row;align-items:stretch;padding:0;overflow:hidden;color:inherit;gap:0;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.brainsim:hover{text-decoration:none;transform:translateY(-3px);box-shadow:0 18px 40px rgb(0 0 0 / .12)}
+.brainsim .bs-text{flex:1 1 46%;min-width:0;display:flex;flex-direction:column;gap:10px;padding:clamp(24px,3.2vw,40px)}
+.brainsim .bs-p{color:var(--label-2)}
+.brainsim .chips{display:flex;flex-wrap:wrap;gap:8px}
+.brainsim .chip{background:var(--bg-2)}
+.brainsim .go{color:var(--accent);margin-top:auto;padding-top:8px;min-height:44px;display:inline-flex;align-items:center}
+.brainsim .go::after{content:" ›";white-space:pre}
+.brainsim img{flex:1 1 54%;min-width:0;width:54%;height:auto;object-fit:cover;background:#000;display:block;min-height:300px}
+@media (max-width:820px){.brainsim{flex-direction:column-reverse}.brainsim img{width:100%;flex:none;min-height:0;aspect-ratio:16/10}}
 /* cipher lab */
 .lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-top:18px;align-items:start}
 @media (max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
@@ -495,10 +505,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="section-head rise">
       <p class="eyebrow">Projects</p>
       <h2 class="h-section" id="projects-h">Ideas, borrowed from nature.</h2>
-      <p class="lede">Things I’ve designed and built, from a snakebite app for hikers to a cipher that disguises messages as DNA.</p>
+      <p class="lede">Things I’ve designed and built, from a brain model that learns from reward to a cipher that disguises messages as DNA.</p>
     </div>
 
     <div class="bento">
+      <a class="tile span-6 rise brainsim" href="/projects/brain-sim/" aria-labelledby="brainsim-h">
+        <span class="bs-text">
+          <span class="kicker">Computational neuroscience · Featured</span>
+          <h3 id="brainsim-h">Brain_Sim: a whole brain, one neuron at a time.</h3>
+          <span class="bs-p">A biophysically detailed spiking model of a simplified mammalian brain, built on a laptop. 22 cell types, nine regions and 11,460 neurons that learn a two-choice task from reward through dopamine. Every level is tested against real physiology.</span>
+          <span class="chips" style="margin-top:4px"><span class="chip">Python</span><span class="chip">NEURON 9</span><span class="chip">50,015 cells at full scale</span><span class="chip">3D viewer</span></span>
+          <span class="go">Watch it run</span>
+        </span>
+        <img src="/projects/brain-sim/poster.jpg" width="1600" height="900" loading="lazy" alt="A 3D brain surface with thousands of simulated neurons firing inside it.">
+      </a>
+
       <article class="tile span-6 rise" aria-labelledby="cipher-h">
         <span class="kicker">Cryptography · Try it</span>
         <h3 id="cipher-h">A bio-inspired cipher.</h3>
