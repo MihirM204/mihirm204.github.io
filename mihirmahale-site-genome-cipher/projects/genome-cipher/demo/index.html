@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Genome Cipher demo · Mihir Mahale</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://mihirmahale.com/projects/genome-cipher/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Encrypt a message into a realistic synthetic gene. AES-256-GCM, Reed-Solomon repair, synonymous codons and a keyed exon/intron layout, all in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+<style>
+  /* ------------------------------------------------------------------ tokens
+     Built to the Apple design language: semantic roles, one accent, the
+     4/8/16/24/32/48 spacing scale, concentric radii, glass only on the
+     navigation layer. Where the community-measured Apple values fall below
+     the WCAG 4.5:1 floor for small text (e.g. #007AFF on white), the darker
+     "Increase Contrast" variants are used instead: design to the role,
+     and accessibility wins. */
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+
+    --text-large-title: 34px; --text-title-2: 22px; --text-title-3: 20px; --text-headline: 17px;
+    --text-body: 17px; --text-callout: 16px; --text-subheadline: 15px; --text-footnote: 13px; --text-caption: 12px;
+
+    --space-xs: 4px; --space-s: 8px; --space-m: 16px; --space-l: 24px; --space-xl: 32px; --space-2xl: 48px;
+
+    /* Concentric radii: outer − padding = inner (26 − 16 = 10; 30 − 20 = 10). */
+    --r-card: 26px; --pad-card: 16px; --r-inner: 10px; --r-chip: 8px;
+    --tap: 44px;
+
+    --ease-snappy: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --dur-fast: 200ms; --dur-base: 300ms; --dur-slow: 400ms;
+
+    /* Semantic colour, light */
+    --bg: #F2F2F7;                       /* systemGroupedBackground */
+    --surface: #FFFFFF;                  /* secondarySystemGroupedBackground */
+    --surface-2: #F2F2F7;                /* inset areas inside a card */
+    --fill: rgb(118 118 128 / 0.12);     /* systemFill-ish: fields, grey buttons */
+    --fill-strong: rgb(120 120 128 / 0.20);
+    --label: #000000;
+    --label-2: rgb(60 60 67 / 0.80);     /* secondaryLabel, deepened to pass 4.5:1 */
+    --label-3: rgb(60 60 67 / 0.60);     /* placeholders and disabled text */
+    --separator: rgb(60 60 67 / 0.29);
+    --accent: #0066CC;                   /* links and tinted text: 5.6:1 on white */
+    --accent-fill: #0071E3;              /* filled buttons: white text 4.6:1 */
+    --on-accent: #FFFFFF;
+    --success: #1A7431; --danger: #C00011; --warning: #B53100;
+    --switch-on: #34C759;
+    --glass-bg: rgb(255 255 255 / 0.62); --glass-edge: rgb(0 0 0 / 0.07); --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
+
+    /* Data colours (content, not chrome) */
+    --base-a: #1A7431; --base-c: #0040DD; --base-g: #1D1D1F; --base-t: #C00011;
+    --flank: #B53100; --header: #3634A3; --exon: var(--label); --intron: var(--label-2);
+    --line: var(--separator); --ink: var(--label);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E;
+      --fill: rgb(118 118 128 / 0.24); --fill-strong: rgb(120 120 128 / 0.36);
+      --label: #FFFFFF; --label-2: rgb(235 235 245 / 0.72); --label-3: rgb(235 235 245 / 0.48);
+      --separator: rgb(84 84 88 / 0.65);
+      --accent: #409CFF; --accent-fill: #0071E3; --on-accent: #FFFFFF;
+      --success: #30DB5B; --danger: #FF6961; --warning: #FFB340; --switch-on: #30D158;
+      --glass-bg: rgb(30 30 32 / 0.62); --glass-edge: rgb(255 255 255 / 0.12); --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+      --base-a: #30DB5B; --base-c: #409CFF; --base-g: #F5F5F7; --base-t: #FF6961;
+      --flank: #FFB340; --header: #A5A3FF;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E;
+    --fill: rgb(118 118 128 / 0.24); --fill-strong: rgb(120 120 128 / 0.36);
+    --label: #FFFFFF; --label-2: rgb(235 235 245 / 0.72); --label-3: rgb(235 235 245 / 0.48);
+    --separator: rgb(84 84 88 / 0.65);
+    --accent: #409CFF; --accent-fill: #0071E3; --on-accent: #FFFFFF;
+    --success: #30DB5B; --danger: #FF6961; --warning: #FFB340; --switch-on: #30D158;
+    --glass-bg: rgb(30 30 32 / 0.62); --glass-edge: rgb(255 255 255 / 0.12); --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+    --base-a: #30DB5B; --base-c: #409CFF; --base-g: #F5F5F7; --base-t: #FF6961;
+    --flank: #FFB340; --header: #A5A3FF;
+    color-scheme: dark;
+  }
+  @media (prefers-contrast: more) {
+    :root { --label-2: rgb(60 60 67 / 0.92); --separator: rgb(0 0 0 / 0.5); --fill: rgb(118 118 128 / 0.22); }
+  }
+  @media (min-width: 861px) { :root { --r-card: 30px; --pad-card: 20px; } }
+
+  /* ------------------------------------------------------------------ base */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--label);
+    font: 400 var(--text-body)/1.47 var(--font);
+    -webkit-font-smoothing: antialiased;
+    padding: calc(84px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-m) var(--space-2xl); }
+  section, .bench, .lower, .keys { scroll-margin-top: 96px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .A { color: var(--base-a); } .C { color: var(--base-c); } .G { color: var(--base-g); } .T { color: var(--base-t); }
+  .hint { font-size: var(--text-footnote); font-weight: 400; color: var(--label-2); }
+
+  /* ------------------------------------------------------------------ navigation layer (glass lives only here) */
+  .navbar {
+    position: fixed; z-index: 10; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    width: min(100% - 32px, 760px); min-height: 56px; padding: 6px 6px 6px 20px;
+    display: flex; align-items: center; gap: var(--space-s);
+    border-radius: 999px; background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: var(--glass-shadow), inset 0 0 0 0.5px var(--glass-edge);
+  }
+  .navbar .brand { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--text-headline); font-weight: 600; color: var(--label); margin-right: auto; white-space: nowrap; }
+  .navbar .brand:hover { text-decoration: none; }
+  .navbar nav { display: flex; gap: 2px; }
+  .navbar nav a {
+    display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-radius: 999px;
+    font-size: var(--text-subheadline); font-weight: 500; color: var(--label);
+    transition: background-color var(--dur-fast) var(--ease-snappy);
+  }
+  .navbar nav a:hover { background: var(--fill); text-decoration: none; }
+  .navbar nav a.source { color: var(--accent); }
+  @media (max-width: 640px) { .navbar nav a:not(.source) { display: none; } }
+  @media (prefers-reduced-transparency: reduce) {
+    .navbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+
+  /* ------------------------------------------------------------------ hero */
+  .hero { padding: var(--space-l) 0 var(--space-s); }
+  .hero h1 { font-size: var(--text-large-title); line-height: 1.12; font-weight: 700; margin: 0; }
+  @media (min-width: 861px) { .hero h1 { font-size: 48px; } }
+  .hero .seq { display: block; margin-top: var(--space-s); font: 500 var(--text-subheadline) var(--mono); color: var(--label-2); }
+  .hero p { max-width: 62ch; color: var(--label-2); margin: var(--space-m) 0 0; font-size: var(--text-body); }
+  .trace-card { margin: var(--space-l) 0 0; background: var(--surface); border-radius: var(--r-card); padding: var(--pad-card); }
+  .trace-head { display: flex; justify-content: space-between; gap: var(--space-m); flex-wrap: wrap; font-size: var(--text-footnote); color: var(--label-2); }
+  .trace-head span span { font: 600 var(--text-footnote) var(--mono); }
+  #trace { display: block; width: 100%; height: 130px; margin-top: var(--space-s); }
+  #trace path { fill: none; stroke-width: 1.6; }
+  #trace .calls text { font: 600 11px var(--mono); text-anchor: middle; }
+  .draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw var(--dur-slow) var(--ease-snappy) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* ------------------------------------------------------------------ cards and layout */
+  .bench, .lower, .keys { display: grid; gap: var(--space-m); margin-top: var(--space-l); }
+  .bench { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .lower { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .keys { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 860px) { .bench, .lower, .keys { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border-radius: var(--r-card); padding: var(--pad-card); min-width: 0; }
+  .panel h2 { font-size: var(--text-title-2); line-height: 1.25; font-weight: 600; margin: 0 0 var(--space-xs); }
+  .panel .lede { color: var(--label-2); margin: 0 0 var(--space-m); font-size: var(--text-subheadline); }
+
+  /* ------------------------------------------------------------------ segmented controls */
+  .tabs, .seg-toggle {
+    display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--r-inner); background: var(--fill);
+  }
+  .tabs { display: flex; margin-bottom: var(--space-m); }
+  .tabs button, .seg-toggle button {
+    position: relative; flex: 1; border: 0; background: transparent; color: var(--label);
+    min-height: 32px; padding: 0 var(--space-m); border-radius: var(--r-chip);
+    font: 500 var(--text-subheadline) var(--font); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-snappy), box-shadow var(--dur-fast) var(--ease-snappy);
+  }
+  /* 32 px visible, 44 px hit area */
+  .tabs button::after, .seg-toggle button::after { content: ''; position: absolute; inset: -6px 0; }
+  .tabs button[aria-selected="true"], .seg-toggle button[aria-pressed="true"] {
+    background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs button[aria-selected="true"], :root:not([data-theme="light"]) .seg-toggle button[aria-pressed="true"] { background: #636366; } }
+  :root[data-theme="dark"] .tabs button[aria-selected="true"], :root[data-theme="dark"] .seg-toggle button[aria-pressed="true"] { background: #636366; }
+
+  /* ------------------------------------------------------------------ fields */
+  label, .label { display: block; font-size: var(--text-footnote); color: var(--label-2); margin: var(--space-m) 0 6px 12px; }
+  textarea, input[type="text"], input[type="password"] {
+    width: 100%; min-height: var(--tap); border: 0; border-radius: var(--r-inner); background: var(--fill); color: var(--label);
+    font: 400 var(--text-body)/1.4 var(--font); padding: 11px 12px;
+  }
+  textarea { min-height: 112px; resize: vertical; }
+  textarea.mono { font: 400 var(--text-footnote)/1.55 var(--mono); }
+  ::placeholder { color: var(--label-3); }
+  .row { display: flex; gap: var(--space-s); align-items: center; }
+  .row > input { flex: 1; min-width: 0; }
+  .strength { font-size: var(--text-footnote); color: var(--label-2); margin: 6px 0 0 12px; font-variant-numeric: tabular-nums; }
+  .strength b { font-weight: 600; color: var(--label); }
+  .drop {
+    display: flex; align-items: center; justify-content: center; gap: var(--space-s); min-height: var(--tap);
+    margin: var(--space-s) 0 0; padding: 10px 12px; border-radius: var(--r-inner);
+    border: 1px dashed var(--separator); color: var(--accent); font-size: var(--text-subheadline); cursor: pointer; text-align: center;
+  }
+  .drop.has { border-style: solid; color: var(--label); }
+  .drop input { display: none; }
+
+  /* ------------------------------------------------------------------ grouped settings (inset-grouped list) */
+  details { margin-top: var(--space-m); }
+  summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--tap);
+    padding: 0 12px; border-radius: var(--r-inner); cursor: pointer; font-size: var(--text-body); color: var(--label);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ''; width: 9px; height: 9px; border-right: 2px solid var(--label-3); border-bottom: 2px solid var(--label-3);
+    transform: rotate(-45deg); transition: transform var(--dur-base) var(--ease-snappy);
+  }
+  details[open] summary::after { transform: rotate(45deg); }
+  summary:hover { background: var(--fill); }
+  .group-title { font-size: var(--text-footnote); color: var(--label-2); margin: var(--space-m) 0 6px 12px; }
+  .group { background: var(--fill); border-radius: var(--r-inner); overflow: hidden; }
+  .item {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-m);
+    min-height: var(--tap); margin: 0; padding: 6px 12px; position: relative;
+    font-size: var(--text-body); color: var(--label); cursor: pointer;
+  }
+  .item + .item::before { content: ''; position: absolute; top: 0; left: 12px; right: 0; border-top: 0.5px solid var(--separator); }
+  .item > span:first-child { flex: 1 0 auto; max-width: 70%; }
+  .item select { flex: 0 1 auto; min-width: 0; text-overflow: ellipsis; }
+  .item .sub { display: block; font-size: var(--text-footnote); color: var(--label-2); }
+  .item select {
+    appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--label-2);
+    font: 400 var(--text-body) var(--font); text-align: right; text-align-last: right; min-height: var(--tap);
+    padding: 0 22px 0 0; max-width: 62%; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1.5 5 5 1.5 8.5 5M1.5 9 5 12.5 8.5 9' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 2px center;
+  }
+  .item select option { color: initial; }
+  .item input[type="text"] { background: transparent; text-align: right; padding: 0; min-height: var(--tap); max-width: 55%; color: var(--label-2); }
+  .item.stack { display: block; cursor: default; }
+  .item.stack textarea { margin-top: 6px; background: var(--surface); }
+  /* switches */
+  .switch {
+    appearance: none; -webkit-appearance: none; flex: 0 0 auto; position: relative; margin: 0;
+    width: 51px; height: 31px; border-radius: 999px; background: var(--fill-strong); cursor: pointer;
+    transition: background-color var(--dur-base) var(--ease-snappy);
+  }
+  .switch::before {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16);
+    transition: transform var(--dur-base) var(--ease-snappy);
+  }
+  .switch:checked { background: var(--switch-on); }
+  .switch:checked::before { transform: translateX(20px); }
+
+  /* ------------------------------------------------------------------ buttons */
+  .actions { display: flex; gap: var(--space-s); flex-wrap: wrap; margin-top: var(--space-m); }
+  button.btn {
+    min-height: var(--tap); padding: 0 var(--space-l); border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 var(--text-subheadline) var(--font); background: var(--fill); color: var(--accent);
+    transition: background-color var(--dur-fast) var(--ease-snappy), transform var(--dur-fast) var(--ease-snappy), filter var(--dur-fast) var(--ease-snappy);
+  }
+  button.btn:hover:not(:disabled) { background: var(--fill-strong); }
+  button.btn:active:not(:disabled) { transform: scale(0.97); }
+  button.btn.primary { background: var(--accent-fill); color: var(--on-accent); font-size: var(--text-body); width: 100%; }
+  button.btn.primary:hover:not(:disabled) { background: var(--accent-fill); filter: brightness(1.08); }
+  button.btn:disabled { background: var(--fill); color: var(--label-3); cursor: default; }
+  .ghost {
+    min-height: var(--tap); min-width: var(--tap); padding: 0 12px; border: 0; background: none; border-radius: 999px;
+    color: var(--accent); font: 500 var(--text-subheadline) var(--font); cursor: pointer;
+  }
+  .ghost:hover { background: var(--fill); }
+
+  /* ------------------------------------------------------------------ status (icon + colour, never colour alone) */
+  .status { min-height: 22px; margin-top: var(--space-m); font-size: var(--text-subheadline); color: var(--label-2); font-variant-numeric: tabular-nums; }
+  .status.ok, .status.bad { display: flex; gap: var(--space-s); align-items: flex-start; }
+  .status.ok { color: var(--success); }
+  .status.bad { color: var(--danger); }
+  .status.ok::before, .status.bad::before {
+    content: ''; flex: 0 0 18px; height: 18px; margin-top: 2px; background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  .status.ok { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='black'/%3E%3Cpath d='M5.8 10.4 8.7 13.2 14.3 7.2' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .status.bad { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='black'/%3E%3Cpath d='M10 5.5v5.5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='14.3' r='1.2' fill='white'/%3E%3C/svg%3E"); }
+  .busy::after {
+    content: ''; display: inline-block; width: 14px; height: 14px; margin-left: var(--space-s); vertical-align: -2px;
+    border: 2px solid var(--label-3); border-top-color: var(--label-2); border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ------------------------------------------------------------------ readout */
+  .readout-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); flex-wrap: wrap; }
+  .readout-head h2 { margin: 0; }
+  .seqbox {
+    margin-top: var(--space-m); padding: 12px; border-radius: var(--r-inner); background: var(--surface-2);
+    font: 400 var(--text-footnote)/1.75 var(--mono); word-break: break-all; max-height: 340px; overflow: auto;
+  }
+  .seqbox .r-leader, .seqbox .r-trailer { color: var(--flank); }
+  .seqbox .r-header { color: var(--header); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--header) 40%, transparent); }
+  .seqbox .r-exon { color: var(--exon); }
+  .seqbox .r-intron { color: var(--intron); }
+  .seqbox .mut { background: var(--danger); color: var(--surface); border-radius: 2px; }
+  .seqbox .more, .empty { color: var(--label-2); font-family: var(--font); font-size: var(--text-subheadline); }
+  .legend { display: flex; gap: var(--space-m); flex-wrap: wrap; font-size: var(--text-footnote); color: var(--label-2); margin-top: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .plain-out { margin-top: var(--space-m); padding: 12px; border-radius: var(--r-inner); background: var(--surface-2); font-size: var(--text-body); white-space: pre-wrap; word-break: break-word; }
+  .pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin-top: var(--space-m); border-radius: var(--r-inner); overflow: hidden; background: var(--separator); }
+  @media (max-width: 860px) { .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pipeline:empty { display: none; }
+  .stage { padding: 12px; background: var(--surface-2); }
+  .stage .n, .count .n { font-size: var(--text-title-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stage .u, .count .u { font-size: var(--text-caption); color: var(--label-2); }
+  .stage .what { font-size: var(--text-footnote); font-weight: 600; margin-top: 2px; }
+  .signer { display: flex; gap: 12px; align-items: center; margin-top: var(--space-m); padding: 12px; border-radius: var(--r-inner); background: var(--surface-2); }
+  .signer svg { width: 64px; height: 64px; flex: 0 0 auto; }
+  .signer .who { font-size: var(--text-subheadline); min-width: 0; }
+  .shares { margin-top: var(--space-m); padding: 12px; border-radius: var(--r-inner); background: var(--surface-2); }
+  .shares h3 { font-size: var(--text-headline); font-weight: 600; margin: 0 0 var(--space-xs); }
+  .shares .lede { font-size: var(--text-subheadline); color: var(--label-2); }
+  .shares ol { margin: 10px 0 0; padding-left: 22px; font: 400 var(--text-caption)/1.6 var(--mono); word-break: break-all; }
+  .shares li + li { margin-top: 6px; }
+
+  /* ------------------------------------------------------------------ map, lab, keys */
+  #plasmid { width: 100%; max-width: 360px; display: block; margin: var(--space-s) auto 0; }
+  #plasmid text { font-family: var(--mono); fill: var(--ink); }
+  .item-range { display: block; margin: var(--space-s) 0 0 12px; font-size: var(--text-footnote); color: var(--label-2); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent-fill); cursor: pointer; }
+  .counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); margin-top: var(--space-m); }
+  .count { background: var(--surface-2); border-radius: var(--r-inner); padding: 12px; }
+  .idcard { display: flex; gap: var(--space-m); align-items: flex-start; margin-top: var(--space-m); }
+  .idcard .glyph { flex: 0 0 auto; width: 132px; height: 132px; background: var(--surface-2); border-radius: var(--r-inner); display: grid; place-items: center; }
+  .idcard .glyph svg { width: 120px; height: 120px; }
+  .idcard .facts { min-width: 0; flex: 1; }
+  .idcard .label { margin-left: 0; }
+  .fp { font: 600 var(--text-subheadline) var(--mono); }
+  .keytext { font: 400 var(--text-caption)/1.5 var(--mono); word-break: break-all; color: var(--label-2); background: var(--surface-2); border-radius: var(--r-inner); padding: 8px 10px; margin-top: 6px; }
+  .warn { display: flex; gap: var(--space-s); font-size: var(--text-footnote); color: var(--warning); margin: var(--space-m) 0 0; }
+  .warn::before {
+    content: ''; flex: 0 0 16px; height: 16px; margin-top: 1px; background: currentColor;
+    -webkit-mask: var(--warn-icon) center / contain no-repeat; mask: var(--warn-icon) center / contain no-repeat;
+    --warn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2 19 17.5H1Z' fill='black' stroke='black' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M10 7.5v4.5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='14.6' r='1.1' fill='white'/%3E%3C/svg%3E");
+  }
+
+  /* ------------------------------------------------------------------ explainer + footer */
+  section > h2.sec { font-size: 28px; line-height: 1.2; font-weight: 700; margin: var(--space-2xl) 0 var(--space-xs); }
+  section > p.sec { color: var(--label-2); margin: 0; max-width: 62ch; }
+  .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-m); margin-top: var(--space-l); }
+  .layer { background: var(--surface); border-radius: 20px; padding: var(--space-m); }
+  .layer .bio { display: block; font-size: var(--text-footnote); font-weight: 600; color: var(--label-2); margin-bottom: var(--space-xs); }
+  .layer h3 { font-size: var(--text-headline); font-weight: 600; margin: 0 0 var(--space-xs); }
+  .layer p { margin: 0; font-size: var(--text-subheadline); color: var(--label-2); }
+  footer {
+    margin-top: var(--space-2xl); padding-top: var(--space-m); border-top: 0.5px solid var(--separator);
+    display: flex; justify-content: space-between; gap: var(--space-m); flex-wrap: wrap;
+    font-size: var(--text-footnote); color: var(--label-2);
+  }
+  footer a { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+  /* ------------------------------------------------------------------ the user's settings win */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    .draw path { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="navbar" role="banner">
+  <a class="brand" href="#top">Genome Cipher</a>
+  <nav aria-label="Sections">
+    <a href="#bench">Try it</a>
+    <a href="#lab">Lab</a>
+    <a href="#keys">Keys</a>
+    <a href="#layers">How it works</a>
+    <a class="source" href="https://github.com/MihirM204/genome-cipher">Source</a>
+  </nav>
+</header>
+
+<main class="wrap" id="top">
+
+  <div class="hero">
+    <h1>Genome Cipher<span class="seq" aria-hidden="true">ATG·GCC·ATT·GAG·TAA</span></h1>
+    <p>Encrypt a message into a sequence that reads like a real protein-coding gene. It has a start codon, exons, spliced-out introns and a poly-A tail. Only your passphrase brings the message back, and it survives point mutations along the way.</p>
+    <div class="trace-card">
+      <div class="trace-head"><span id="traceLabel">Chromatogram · first 60 bases of your sequence</span><span><span class="A">A</span> <span class="C">C</span> <span class="G">G</span> <span class="T">T</span></span></div>
+      <svg id="trace" viewBox="0 0 1000 130" preserveAspectRatio="none" role="img" aria-label="Chromatogram trace of the encoded sequence"></svg>
+    </div>
+  </div>
+
+  <div class="bench" id="bench">
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Mode">
+        <button role="tab" id="tabEnc" aria-selected="true" aria-controls="encPane">Encode</button>
+        <button role="tab" id="tabDec" aria-selected="false" aria-controls="decPane">Decode</button>
+      </div>
+
+      <div id="encPane" role="tabpanel" aria-labelledby="tabEnc">
+        <label for="plain" style="margin-top:0">Message</label>
+        <textarea id="plain">The eagle flies at midnight.</textarea>
+        <label class="drop" id="encDrop" tabindex="0">
+          <input type="file" id="encFile">
+          <span id="encFileLabel">Choose a file to encode instead</span>
+        </label>
+      </div>
+
+      <div id="decPane" role="tabpanel" aria-labelledby="tabDec" hidden>
+        <label for="seqIn" style="margin-top:0">Sequence <span class="hint">· raw or FASTA</span></label>
+        <textarea id="seqIn" class="mono" placeholder="GCCGCCACCATG…"></textarea>
+        <label class="drop" id="decDrop" tabindex="0">
+          <input type="file" id="decFile" accept=".fasta,.fa,.dna,.txt,.seq">
+          <span id="decFileLabel">Open a .fasta file</span>
+        </label>
+        <label for="keyMaterial">Shares or secret key <span class="hint">· only if it wasn't locked with a passphrase</span></label>
+        <textarea id="keyMaterial" class="mono" style="min-height:64px" placeholder="gcshare1… (one per line)  or  GC-SECRET-1-…" spellcheck="false"></textarea>
+      </div>
+
+      <label for="key">Passphrase</label>
+      <div class="row">
+        <input type="password" id="key" value="mycelium spore lantern 42" autocomplete="off" spellcheck="false">
+        <button class="ghost" id="showKey" type="button" aria-pressed="false">Show</button>
+      </div>
+      <div class="strength" id="strength" aria-live="polite"></div>
+
+      <details id="adv">
+        <summary>Options</summary>
+
+        <div class="group-title">Access</div>
+        <div class="group">
+          <label class="item" for="access"><span>Who can open it</span>
+            <select id="access">
+              <option value="pass" selected>Passphrase</option>
+              <option value="keys">Public keys</option>
+              <option value="2of3">Any 2 of 3 people</option>
+              <option value="3of5">Any 3 of 5 people</option>
+              <option value="4of7">Any 4 of 7 people</option>
+            </select>
+          </label>
+          <div class="item stack" id="recipBox" hidden>
+            <span>Public keys <span class="sub">One per line (gcpub1…)</span></span>
+            <textarea id="recips" class="mono" style="min-height:64px" spellcheck="false" aria-label="Public keys, one per line"></textarea>
+          </div>
+          <label class="item" for="expires"><span>Expires</span>
+            <select id="expires">
+              <option value="" selected>Never</option>
+              <option value="1h">In 1 hour</option>
+              <option value="1d">In 1 day</option>
+              <option value="7d">In 7 days</option>
+              <option value="30d">In 30 days</option>
+            </select>
+          </label>
+          <label class="item" for="sign"><span>Sign with my key <span class="sub" id="signHint">Create one in Keys below</span></span>
+            <input type="checkbox" class="switch" id="sign">
+          </label>
+        </div>
+
+        <div class="group-title">Protection</div>
+        <div class="group">
+          <label class="item" for="iters"><span>Key stretching</span>
+            <select id="iters">
+              <option value="15">32 MB, fast</option>
+              <option value="17" selected>128 MB</option>
+              <option value="18">256 MB, strong</option>
+            </select>
+          </label>
+          <label class="item" for="ecc"><span>Error correction</span>
+            <select id="ecc">
+              <option value="0">Off</option>
+              <option value="8">Light</option>
+              <option value="16" selected>Standard</option>
+              <option value="32">Strong</option>
+              <option value="64">Maximum</option>
+            </select>
+          </label>
+          <label class="item" for="pad"><span>Hide length</span>
+            <select id="pad">
+              <option value="0">Off</option>
+              <option value="64" selected>64-byte steps</option>
+              <option value="256">256-byte steps</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="group-title">Output</div>
+        <div class="group">
+          <label class="item" for="wm"><span>Public watermark</span>
+            <input type="text" id="wm" placeholder="None" maxlength="60">
+          </label>
+          <label class="item" for="fasta"><span>FASTA format</span>
+            <input type="checkbox" class="switch" id="fasta" checked>
+          </label>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button class="btn primary" id="go">Encode</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <div class="readout-head">
+        <h2 id="readTitle">Sequence</h2>
+        <div class="seg-toggle" role="group" aria-label="Colour by">
+          <button type="button" data-view="regions" aria-pressed="true">Regions</button>
+          <button type="button" data-view="bases" aria-pressed="false">Bases</button>
+        </div>
+      </div>
+      <div id="plainOut" class="plain-out" hidden></div>
+      <div class="seqbox" id="seqbox"><span class="empty">Your encoded gene appears here.</span></div>
+      <div class="legend" id="legend">
+        <span><i style="background:var(--flank)"></i>Leader &amp; tail</span>
+        <span><i style="background:var(--header)"></i>Header</span>
+        <span><i style="background:var(--exon)"></i>Exon (your data)</span>
+        <span><i style="background:var(--intron)"></i>Intron (decoy)</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="copy" disabled>Copy</button>
+        <button class="btn" id="download" disabled>Download</button>
+        <button class="btn" id="toDecode" disabled>Send to decoder</button>
+      </div>
+      <div class="pipeline" id="pipeline" aria-label="Size at each layer"></div>
+      <div class="signer" id="signerBox" hidden></div>
+      <div class="shares" id="sharesBox" hidden>
+        <h3>Shares</h3>
+        <p class="lede" id="sharesLede" style="margin:0"></p>
+        <ol id="sharesList"></ol>
+        <div class="actions"><button class="btn" id="copyShares">Copy all</button><button class="btn" id="saveShares">Download as files</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower" id="lab">
+    <div class="panel">
+      <h2>Gene map</h2>
+      <p class="lede">Every region of the sequence, drawn to scale around a plasmid.</p>
+      <svg id="plasmid" viewBox="0 0 320 320" role="img" aria-label="Circular map of the gene's regions"></svg>
+      <div class="actions"><button class="btn" id="saveMap" disabled>Save map as SVG</button></div>
+    </div>
+
+    <div class="panel">
+      <h2>Mutation lab</h2>
+      <p class="lede">Damage the sequence with random point mutations, then try to read it back with the same passphrase.</p>
+      <label for="mutN" class="item-range">Mutations: <span id="mutNVal">10</span></label>
+      <input type="range" id="mutN" min="1" max="80" value="10">
+      <div class="actions">
+        <button class="btn" id="mutate" disabled>Mutate</button>
+        <button class="btn" id="repair" disabled>Decode mutated copy</button>
+      </div>
+      <div class="counts" id="mutCounts" hidden>
+        <div class="count"><div class="n" id="cNon">0</div><div class="u">in introns or flanks, ignored</div></div>
+        <div class="count"><div class="n" id="cSil">0</div><div class="u">silent, same amino acid</div></div>
+        <div class="count"><div class="n" id="cMis">0</div><div class="u">changed an amino acid, need repair</div></div>
+      </div>
+      <div class="status" id="labStatus" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="keys" id="keys">
+    <div class="panel">
+      <h2>Your key</h2>
+      <p class="lede">Make a key so people can encrypt to you, and so you can sign what you send. It stays in this tab only.</p>
+      <div class="actions" style="margin-top:0"><button class="btn" id="genKey">Create a key</button></div>
+      <div id="myKey" hidden>
+        <div class="idcard">
+          <div class="glyph" id="myGlyph"></div>
+          <div class="facts">
+            <div class="label" style="margin-top:0">Fingerprint</div>
+            <div class="fp" id="myFp"></div>
+            <div class="label">Public key <span class="hint">· share this</span></div>
+            <div class="keytext" id="myPub"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="copyPub">Copy public key</button>
+          <button class="btn" id="saveSecret">Download secret key</button>
+        </div>
+        <p class="warn">Download your secret key if you want to read messages sent to you later. Closing this tab loses it.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Check a key</h2>
+      <p class="lede">Paste someone's public key and compare the picture with what they see on their screen. Different keys give different shapes.</p>
+      <label for="checkPub" style="margin-top:0">Public key</label>
+      <input type="text" id="checkPub" placeholder="gcpub1…" spellcheck="false" autocomplete="off">
+      <div class="idcard" id="checkCard" hidden>
+        <div class="glyph" id="checkGlyph"></div>
+        <div class="facts"><div class="label" style="margin-top:0">Fingerprint</div><div class="fp" id="checkFp"></div></div>
+      </div>
+      <div class="status" id="checkStatus" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section id="layers">
+    <h2 class="sec">How the layers work</h2>
+    <p class="sec">The security comes from standard, audited cryptography. The biology is camouflage and resilience on top.</p>
+    <div class="layers">
+      <div class="layer"><span class="bio">Lock</span><h3>AES-256-GCM</h3><p>Your passphrase is stretched with memory-hard scrypt into keys. The message is encrypted and authenticated, so any tampering that can't be repaired is detected.</p></div>
+      <div class="layer"><span class="bio">Fresh every time</span><h3>Salt, nonce, padding</h3><p>Each encode uses new random values, and lengths are rounded up, so the same message never produces the same gene twice.</p></div>
+      <div class="layer"><span class="bio">DNA repair</span><h3>Reed-Solomon</h3><p>Parity bytes let the decoder fix damaged bytes, like the cell's repair machinery fixing mismatched bases.</p></div>
+      <div class="layer"><span class="bio">Degenerate code</span><h3>Synonymous codons</h3><p>Each amino acid has several codons. The encoder picks one at random, so silent mutations change nothing.</p></div>
+      <div class="layer"><span class="bio">Private genetic code</span><h3>Keyed alphabet</h3><p>Your key picks which 16 of 18 amino acids carry data, and in which order.</p></div>
+      <div class="layer"><span class="bio">Splicing</span><h3>Exons and introns</h3><p>Your key decides where data stops and decoy introns begin. Introns carry real splice signals (GT…AG) and are discarded on read.</p></div>
+      <div class="layer"><span class="bio">Quorum sensing</span><h3>Shared secrets</h3><p>Split the key into shares, any k of which open the message, the way bacteria act only when enough of them signal together. Bad shares are spotted and outvoted.</p></div>
+      <div class="layer"><span class="bio">Lock and key</span><h3>Key pictures</h3><p>Each public key folds into its own shape, so two people can compare keys at a glance.</p></div>
+      <div class="layer"><span class="bio">Apoptosis</span><h3>Expiry dates</h3><p>A message can carry a signed "use by" date. Decoders refuse it afterwards unless you insist.</p></div>
+      <div class="layer"><span class="bio">Methylation</span><h3>Case watermark</h3><p>An optional public tag rides in upper/lower case letters, readable without the key, like an epigenetic mark.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Runs entirely in your browser. Nothing is uploaded.</span>
+    <span><a href="https://github.com/MihirM204/genome-cipher">Source &amp; spec on GitHub</a></span>
+  </footer>
+</main>
+
+<script id="gc-lib">var GenomeCipher=(()=>{var Et=Object.defineProperty;var Do=Object.getOwnPropertyDescriptor;var Mo=Object.getOwnPropertyNames;var _o=Object.prototype.hasOwnProperty;var Oo=(t,e)=>{for(var n in e)Et(t,n,{get:e[n],enumerable:!0})},Fo=(t,e,n,o)=>{if(e&&typeof e=="object"||typeof e=="function")for(let r of Mo(e))!_o.call(t,r)&&r!==n&&Et(t,r,{get:()=>e[r],enumerable:!(o=Do(e,r))||o.enumerable});return t};var vo=t=>Fo(Et({},"__esModule",{value:!0}),t);var Qr={};Oo(Qr,{AA_TO_CODONS:()=>V,CODON_TO_AA:()=>j,DEFAULTS:()=>$r,GenomeCipherError:()=>m,OLIGO_LENGTH:()=>$,POOL:()=>I,PROTEINS:()=>Ie,RESTRICTION_SITES:()=>Zt,VERSION:()=>Kr,checkSynthesis:()=>jn,createQuorum:()=>ut,decode:()=>Yr,decodeBytes:()=>Wr,decodeDetailed:()=>At,decodePool:()=>vr,detectMode:()=>pn,encode:()=>Vr,encodeDetailed:()=>Ho,encodePool:()=>yt,findSites:()=>We,fingerprintArt:()=>No,fingerprintGlyph:()=>Bo,gcContent:()=>N,generateIdentity:()=>On,glowCapacity:()=>xt,glyphPath:()=>bt,hideInGene:()=>gt,inspect:()=>Xr,maxHomopolymer:()=>Ye,mutate:()=>Wn,parseExpiry:()=>Qt,parseIdentity:()=>Ce,parsePublicKey:()=>ke,parseRecords:()=>X,parseShare:()=>zt,publicKeyOf:()=>Fn,readWatermark:()=>ge,resolveProtein:()=>pt,revealFromGene:()=>wt,reverseComplement:()=>H,simulateSequencing:()=>Lo,toFasta:()=>dt,translate:()=>mt});var le=new Uint8Array(512),fe=new Uint8Array(256);(()=>{let t=1;for(let e=0;e<255;e++)le[e]=t,fe[t]=e,t<<=1,t&256&&(t^=285);for(let e=255;e<512;e++)le[e]=le[e-255]})();var mn=t=>(t%255+255)%255,q=(t,e)=>t===0||e===0?0:le[fe[t]+fe[e]],Ko=(t,e)=>{if(e===0)throw new Error("GF division by zero");return t===0?0:le[mn(fe[t]-fe[e])]},Re=(t,e)=>le[mn(fe[t]*e)],wn=t=>le[255-fe[t]],Tt=(t,e)=>t.map(n=>q(n,e));function Ct(t,e){let n=new Array(Math.max(t.length,e.length)).fill(0);for(let o=0;o<t.length;o++)n[o+n.length-t.length]=t[o];for(let o=0;o<e.length;o++)n[o+n.length-e.length]^=e[o];return n}function kt(t,e){let n=new Array(t.length+e.length-1).fill(0);for(let o=0;o<e.length;o++)for(let r=0;r<t.length;r++)n[r+o]^=q(t[r],e[o]);return n}function Pt(t,e){let n=t[0];for(let o=1;o<t.length;o++)n=q(n,e)^t[o];return n}function yn(t,e){let n=t.slice();for(let r=0;r<t.length-(e.length-1);r++){let s=n[r];if(s!==0)for(let c=1;c<e.length;c++)e[c]!==0&&(n[r+c]^=q(e[c],s))}let o=n.length-(e.length-1);return[n.slice(0,o),n.slice(o)]}var St=new Map;function $o(t){if(!St.has(t)){let e=[1];for(let n=0;n<t;n++)e=kt(e,[1,Re(2,n)]);St.set(t,e)}return St.get(t)}function qo(t,e){let n=$o(e),[,o]=yn(t.concat(new Array(n.length-1).fill(0)),n);return t.concat(o)}function gn(t,e){let n=new Array(e+1).fill(0);for(let o=0;o<e;o++)n[o+1]=Pt(t,Re(2,o));return n}function Vo(t){let e=[1];for(let n of t)e=kt(e,Ct([1],[Re(2,n),0]));return e}function jo(t,e,n){let[,o]=yn(kt(t,e),[1].concat(new Array(n+1).fill(0)));return o}function Yo(t,e,n){let o=n.map(a=>t.length-1-a),r=Vo(o),s=jo(e.slice().reverse(),r,r.length-1).reverse(),c=o.map(a=>Re(2,-(255-a))),i=new Array(t.length).fill(0);for(let a=0;a<c.length;a++){let l=wn(c[a]),f=1;for(let p=0;p<c.length;p++)p!==a&&(f=q(f,1^q(l,c[p])));if(f===0)throw new Error("Reed-Solomon: could not correct");let d=q(c[a],Pt(s.slice().reverse(),l));i[n[a]]=Ko(d,f)}return Ct(t,i)}function Wo(t,e){let n=[1],o=[1],r=t.length>e?t.length-e:0;for(let s=0;s<e;s++){let c=s+r,i=t[c];for(let a=1;a<n.length;a++)i^=q(n[n.length-1-a],t[c-a]);if(o=o.concat([0]),i!==0){if(o.length>n.length){let a=Tt(o,i);o=Tt(n,wn(i)),n=a}n=Ct(n,Tt(o,i))}}for(;n.length&&n[0]===0;)n.shift();if((n.length-1)*2>e)throw new Error("Reed-Solomon: too many errors");return n}function Xo(t,e){let n=t.length-1,o=[];for(let r=0;r<e;r++)Pt(t,Re(2,r))===0&&o.push(e-1-r);if(o.length!==n)throw new Error("Reed-Solomon: could not locate errors");return o}function Qo(t,e){let n=Array.from(t),o=gn(n,e);if(Math.max(...o)===0)return{data:n.slice(0,-e),corrected:0};let r=Wo(o,e),s=Xo(r.slice().reverse(),n.length);if(n=Yo(n,o,s),o=gn(n,e),Math.max(...o)!==0)throw new Error("Reed-Solomon: could not correct");return{data:n.slice(0,-e),corrected:s.length}}function Be(t,e){if(e===0)return Uint8Array.from(t);if(e<2||e>128||e%2)throw new Error("ECC parity must be an even number from 2 to 128, or 0");let n=255-e,o=[];for(let r=0;r<t.length;r+=n){let s=qo(Array.from(t.subarray(r,r+n)),e);for(let c of s)o.push(c)}return Uint8Array.from(o)}function me(t,e){if(e===0)return{data:Uint8Array.from(t),corrected:0};let n=[],o=0;for(let r=0;r<t.length;r+=255){let s=t.subarray(r,r+255);if(s.length<=e)throw new Error("Reed-Solomon: truncated codeword");let c=Qo(s,e);o+=c.corrected;for(let i of c.data)n.push(i)}return{data:Uint8Array.from(n),corrected:o}}function bn(t,e){if(e===0)return t;let n=255-e;return t+Math.ceil(t/n)*e}var Ut="TCAG",zo="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",j=new Map,V=new Map;for(let t=0;t<64;t++){let e=Ut[t>>4]+Ut[t>>2&3]+Ut[t&3],n=zo[t];j.set(e,n),V.has(n)||V.set(n,[]),V.get(n).push(e)}var Zo="ACDEFGHIKLNPQRSTVY".split(""),An="ACDEFGHIKLNPQRST".split(""),En="ATG",Tn=["TAA","TAG","TGA"],Sn="GCCGCCACC",It="AATAAA";function ze(t){let e=Zo.slice();for(let n=e.length-1;n>0;n--){let o=t[e.length-1-n]%(n+1);[e[n],e[o]]=[e[o],e[n]]}return e.slice(0,16)}function Ne(t){let e=new Map(t.map((n,o)=>[n,o]));return{alphabet:t,aaToNibble:e}}function Gt(t,e,n){let o=new Array(t.length*2),r=n(t.length*2);for(let s=0;s<t.length;s++)for(let c=0;c<2;c++){let i=c===0?t[s]>>4:t[s]&15,a=V.get(e.alphabet[i]);o[2*s+c]=a[r[2*s+c]%a.length]}return o}function Ze(t,e){if(t.length%2)throw new Error("odd number of codons");let n=new Uint8Array(t.length/2),o=0;for(let r=0;r<n.length;r++){let s=0;for(let c=0;c<2;c++){let i=j.get(t[2*r+c]),a=e.aaToNibble.get(i);a===void 0&&(a=0,o++),s=s<<4|a}n[r]=s}return{bytes:n,unknown:o}}function Jo(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"}function R(t){if(!Number.isSafeInteger(t)||t<0)throw new Error("positive integer expected, got "+t)}function he(t,...e){if(!Jo(t))throw new Error("Uint8Array expected");if(e.length>0&&!e.includes(t.length))throw new Error("Uint8Array expected of length "+e+", got length="+t.length)}function Je(t){if(typeof t!="function"||typeof t.create!="function")throw new Error("Hash should be wrapped by utils.createHasher");R(t.outputLen),R(t.blockLen)}function ye(t,e=!0){if(t.destroyed)throw new Error("Hash instance has been destroyed");if(e&&t.finished)throw new Error("Hash#digest() has already been called")}function Cn(t,e){he(t);let n=e.outputLen;if(t.length<n)throw new Error("digestInto() expects output buffer of length at least "+n)}function et(t){return new Uint32Array(t.buffer,t.byteOffset,Math.floor(t.byteLength/4))}function M(...t){for(let e=0;e<t.length;e++)t[e].fill(0)}function be(t){return new DataView(t.buffer,t.byteOffset,t.byteLength)}function _(t,e){return t<<32-e|t>>>e}function S(t,e){return t<<e|t>>>32-e>>>0}var er=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function tr(t){return t<<24&4278190080|t<<8&16711680|t>>>8&65280|t>>>24&255}function nr(t){for(let e=0;e<t.length;e++)t[e]=tr(t[e]);return t}var Lt=er?t=>t:nr;var or=async()=>{};async function tt(t,e,n){let o=Date.now();for(let r=0;r<t;r++){n(r);let s=Date.now()-o;s>=0&&s<e||(await or(),o+=s)}}function kn(t){if(typeof t!="string")throw new Error("string expected");return new Uint8Array(new TextEncoder().encode(t))}function He(t){return typeof t=="string"&&(t=kn(t)),he(t),t}function Rt(t){return typeof t=="string"&&(t=kn(t)),he(t),t}function nt(t,e){if(e!==void 0&&{}.toString.call(e)!=="[object Object]")throw new Error("options should be object or undefined");return Object.assign(t,e)}var we=class{};function Pn(t){let e=o=>t().update(He(o)).digest(),n=t();return e.outputLen=n.outputLen,e.blockLen=n.blockLen,e.create=()=>t(),e}var ot=class extends we{constructor(e,n){super(),this.finished=!1,this.destroyed=!1,Je(e);let o=He(n);if(this.iHash=e.create(),typeof this.iHash.update!="function")throw new Error("Expected instance of class which extends utils.Hash");this.blockLen=this.iHash.blockLen,this.outputLen=this.iHash.outputLen;let r=this.blockLen,s=new Uint8Array(r);s.set(o.length>r?e.create().update(o).digest():o);for(let c=0;c<s.length;c++)s[c]^=54;this.iHash.update(s),this.oHash=e.create();for(let c=0;c<s.length;c++)s[c]^=106;this.oHash.update(s),M(s)}update(e){return ye(this),this.iHash.update(e),this}digestInto(e){ye(this),he(e,this.outputLen),this.finished=!0,this.iHash.digestInto(e),this.oHash.update(e),this.oHash.digestInto(e),this.destroy()}digest(){let e=new Uint8Array(this.oHash.outputLen);return this.digestInto(e),e}_cloneInto(e){e||(e=Object.create(Object.getPrototypeOf(this),{}));let{oHash:n,iHash:o,finished:r,destroyed:s,blockLen:c,outputLen:i}=this;return e=e,e.finished=r,e.destroyed=s,e.blockLen=c,e.outputLen=i,e.oHash=n._cloneInto(e.oHash),e.iHash=o._cloneInto(e.iHash),e}clone(){return this._cloneInto()}destroy(){this.destroyed=!0,this.oHash.destroy(),this.iHash.destroy()}},Bt=(t,e,n)=>new ot(t,e).update(n).digest();Bt.create=(t,e)=>new ot(t,e);function rr(t,e,n,o){Je(t);let r=nt({dkLen:32,asyncTick:10},o),{c:s,dkLen:c,asyncTick:i}=r;if(R(s),R(c),R(i),s<1)throw new Error("iterations (c) should be >= 1");let a=Rt(e),l=Rt(n),f=new Uint8Array(c),d=Bt.create(t,a),p=d._cloneInto().update(l);return{c:s,dkLen:c,asyncTick:i,DK:f,PRF:d,PRFSalt:p}}function sr(t,e,n,o,r){return t.destroy(),e.destroy(),o&&o.destroy(),M(r),n}function Nt(t,e,n,o){let{c:r,dkLen:s,DK:c,PRF:i,PRFSalt:a}=rr(t,e,n,o),l,f=new Uint8Array(4),d=be(f),p=new Uint8Array(i.outputLen);for(let g=1,w=0;w<s;g++,w+=i.outputLen){let h=c.subarray(w,w+i.outputLen);d.setInt32(0,g,!1),(l=a._cloneInto(l)).update(f).digestInto(p),h.set(p.subarray(0,h.length));for(let u=1;u<r;u++){i._cloneInto(l).update(p).digestInto(p);for(let y=0;y<h.length;y++)h[y]^=p[y]}}return sr(i,a,c,l,p)}function cr(t,e,n,o){if(typeof t.setBigUint64=="function")return t.setBigUint64(e,n,o);let r=BigInt(32),s=BigInt(4294967295),c=Number(n>>r&s),i=Number(n&s),a=o?4:0,l=o?0:4;t.setUint32(e+a,c,o),t.setUint32(e+l,i,o)}function Un(t,e,n){return t&e^~t&n}function In(t,e,n){return t&e^t&n^e&n}var rt=class extends we{constructor(e,n,o,r){super(),this.finished=!1,this.length=0,this.pos=0,this.destroyed=!1,this.blockLen=e,this.outputLen=n,this.padOffset=o,this.isLE=r,this.buffer=new Uint8Array(e),this.view=be(this.buffer)}update(e){ye(this),e=He(e),he(e);let{view:n,buffer:o,blockLen:r}=this,s=e.length;for(let c=0;c<s;){let i=Math.min(r-this.pos,s-c);if(i===r){let a=be(e);for(;r<=s-c;c+=r)this.process(a,c);continue}o.set(e.subarray(c,c+i),this.pos),this.pos+=i,c+=i,this.pos===r&&(this.process(n,0),this.pos=0)}return this.length+=e.length,this.roundClean(),this}digestInto(e){ye(this),Cn(e,this),this.finished=!0;let{buffer:n,view:o,blockLen:r,isLE:s}=this,{pos:c}=this;n[c++]=128,M(this.buffer.subarray(c)),this.padOffset>r-c&&(this.process(o,0),c=0);for(let d=c;d<r;d++)n[d]=0;cr(o,r-8,BigInt(this.length*8),s),this.process(o,0);let i=be(e),a=this.outputLen;if(a%4)throw new Error("_sha2: outputLen should be aligned to 32bit");let l=a/4,f=this.get();if(l>f.length)throw new Error("_sha2: outputLen bigger than state");for(let d=0;d<l;d++)i.setUint32(4*d,f[d],s)}digest(){let{buffer:e,outputLen:n}=this;this.digestInto(e);let o=e.slice(0,n);return this.destroy(),o}_cloneInto(e){e||(e=new this.constructor),e.set(...this.get());let{blockLen:n,buffer:o,length:r,finished:s,destroyed:c,pos:i}=this;return e.destroyed=c,e.finished=s,e.length=r,e.pos=i,r%n&&e.buffer.set(o),e}clone(){return this._cloneInto()}},v=Uint32Array.from([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]);var ir=Uint32Array.from([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),Y=new Uint32Array(64),Ht=class extends rt{constructor(e=32){super(64,e,8,!1),this.A=v[0]|0,this.B=v[1]|0,this.C=v[2]|0,this.D=v[3]|0,this.E=v[4]|0,this.F=v[5]|0,this.G=v[6]|0,this.H=v[7]|0}get(){let{A:e,B:n,C:o,D:r,E:s,F:c,G:i,H:a}=this;return[e,n,o,r,s,c,i,a]}set(e,n,o,r,s,c,i,a){this.A=e|0,this.B=n|0,this.C=o|0,this.D=r|0,this.E=s|0,this.F=c|0,this.G=i|0,this.H=a|0}process(e,n){for(let d=0;d<16;d++,n+=4)Y[d]=e.getUint32(n,!1);for(let d=16;d<64;d++){let p=Y[d-15],g=Y[d-2],w=_(p,7)^_(p,18)^p>>>3,h=_(g,17)^_(g,19)^g>>>10;Y[d]=h+Y[d-7]+w+Y[d-16]|0}let{A:o,B:r,C:s,D:c,E:i,F:a,G:l,H:f}=this;for(let d=0;d<64;d++){let p=_(i,6)^_(i,11)^_(i,25),g=f+p+Un(i,a,l)+ir[d]+Y[d]|0,h=(_(o,2)^_(o,13)^_(o,22))+In(o,r,s)|0;f=l,l=a,a=i,i=c+g|0,c=s,s=r,r=o,o=g+h|0}o=o+this.A|0,r=r+this.B|0,s=s+this.C|0,c=c+this.D|0,i=i+this.E|0,a=a+this.F|0,l=l+this.G|0,f=f+this.H|0,this.set(o,r,s,c,i,a,l,f)}roundClean(){M(Y)}destroy(){this.set(0,0,0,0,0,0,0,0),M(this.buffer)}};var Dt=Pn(()=>new Ht);function Gn(t,e,n,o,r,s){let c=t[e++]^n[o++],i=t[e++]^n[o++],a=t[e++]^n[o++],l=t[e++]^n[o++],f=t[e++]^n[o++],d=t[e++]^n[o++],p=t[e++]^n[o++],g=t[e++]^n[o++],w=t[e++]^n[o++],h=t[e++]^n[o++],u=t[e++]^n[o++],y=t[e++]^n[o++],b=t[e++]^n[o++],x=t[e++]^n[o++],A=t[e++]^n[o++],T=t[e++]^n[o++],E=c,C=i,L=a,Q=l,z=f,Z=d,J=p,ee=g,te=w,ne=h,oe=u,re=y,se=b,ce=x,ie=A,ae=T;for(let xn=0;xn<8;xn+=2)z^=S(E+se|0,7),te^=S(z+E|0,9),se^=S(te+z|0,13),E^=S(se+te|0,18),ne^=S(Z+C|0,7),ce^=S(ne+Z|0,9),C^=S(ce+ne|0,13),Z^=S(C+ce|0,18),ie^=S(oe+J|0,7),L^=S(ie+oe|0,9),J^=S(L+ie|0,13),oe^=S(J+L|0,18),Q^=S(ae+re|0,7),ee^=S(Q+ae|0,9),re^=S(ee+Q|0,13),ae^=S(re+ee|0,18),C^=S(E+Q|0,7),L^=S(C+E|0,9),Q^=S(L+C|0,13),E^=S(Q+L|0,18),J^=S(Z+z|0,7),ee^=S(J+Z|0,9),z^=S(ee+J|0,13),Z^=S(z+ee|0,18),re^=S(oe+ne|0,7),te^=S(re+oe|0,9),ne^=S(te+re|0,13),oe^=S(ne+te|0,18),se^=S(ae+ie|0,7),ce^=S(se+ae|0,9),ie^=S(ce+se|0,13),ae^=S(ie+ce|0,18);r[s++]=c+E|0,r[s++]=i+C|0,r[s++]=a+L|0,r[s++]=l+Q|0,r[s++]=f+z|0,r[s++]=d+Z|0,r[s++]=p+J|0,r[s++]=g+ee|0,r[s++]=w+te|0,r[s++]=h+ne|0,r[s++]=u+oe|0,r[s++]=y+re|0,r[s++]=b+se|0,r[s++]=x+ce|0,r[s++]=A+ie|0,r[s++]=T+ae|0}function Mt(t,e,n,o,r){let s=o+0,c=o+16*r;for(let i=0;i<16;i++)n[c+i]=t[e+(2*r-1)*16+i];for(let i=0;i<r;i++,s+=16,e+=16)Gn(n,c,t,e,n,s),i>0&&(c+=16),Gn(n,s,t,e+=16,n,c)}function ar(t,e,n){let o=nt({dkLen:32,asyncTick:10,maxmem:1073742848},n),{N:r,r:s,p:c,dkLen:i,asyncTick:a,maxmem:l,onProgress:f}=o;if(R(r),R(s),R(c),R(i),R(a),R(l),f!==void 0&&typeof f!="function")throw new Error("progressCb should be function");let d=128*s,p=d/4,g=Math.pow(2,32);if(r<=1||(r&r-1)!==0||r>g)throw new Error("Scrypt: N must be larger than 1, a power of 2, and less than 2^32");if(c<0||c>(g-1)*32/d)throw new Error("Scrypt: p must be a positive integer less than or equal to ((2^32 - 1) * 32) / (128 * r)");if(i<0||i>(g-1)*32)throw new Error("Scrypt: dkLen should be positive integer less than or equal to (2^32 - 1) * 32");if(d*(r+c)>l)throw new Error("Scrypt: memused is bigger than maxMem. Expected 128 * r * (N + p) > maxmem of "+l);let h=Nt(Dt,t,e,{c:1,dkLen:d*c}),u=et(h),y=et(new Uint8Array(d*r)),b=et(new Uint8Array(d)),x=()=>{};if(f){let A=2*r*c,T=Math.max(Math.floor(A/1e4),1),E=0;x=()=>{E++,f&&(!(E%T)||E===A)&&f(E/A)}}return{N:r,r:s,p:c,dkLen:i,blockSize32:p,V:y,B32:u,B:h,tmp:b,blockMixCb:x,asyncTick:a}}function lr(t,e,n,o,r){let s=Nt(Dt,t,n,{c:1,dkLen:e});return M(n,o,r),s}async function Ln(t,e,n){let{N:o,r,p:s,dkLen:c,blockSize32:i,V:a,B32:l,B:f,tmp:d,blockMixCb:p,asyncTick:g}=ar(t,e,n);Lt(l);for(let w=0;w<s;w++){let h=i*w;for(let y=0;y<i;y++)a[y]=l[h+y];let u=0;await tt(o-1,g,()=>{Mt(a,u,a,u+=i,r),p()}),Mt(a,(o-1)*i,l,h,r),p(),await tt(o,g,()=>{let y=l[h+i-16]%o;for(let b=0;b<i;b++)d[b]=l[h+b]^a[y*i+b];Mt(d,0,l,h,r),p()})}return Lt(l),lr(t,c,f,a,d)}var P=()=>{let t=globalThis.crypto;if(!t||!t.subtle)throw new Error("Web Crypto API is not available in this environment");return t.subtle},De=new TextEncoder,O=t=>De.encode(t);async function Me(t,e,n,o){let r=De.encode(String(t).normalize("NFC"));return Ln(r,e,{N:2**n,r:8,p:1,dkLen:o,maxmem:2**31})}async function Rn(t){let e=new Blob([t]).stream().pipeThrough(new CompressionStream("deflate-raw"));return new Uint8Array(await new Response(e).arrayBuffer())}async function Bn(t,e){let n=new Blob([t]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),o=[],r=0;for(;;){let{done:s,value:c}=await n.read();if(s)break;if(r+=c.length,r>e)throw await n.cancel(),new Error("decompressed data exceeds the size limit");o.push(c)}return U(...o)}function U(...t){let e=new Uint8Array(t.reduce((o,r)=>o+r.length,0)),n=0;for(let o of t)e.set(o,n),n+=o.length;return e}function Ae(t,e){if(t.length!==e.length)return!1;let n=0;for(let o=0;o<t.length;o++)n|=t[o]^e[o];return n===0}function k(t){let e=new Uint8Array(t);for(let n=0;n<t;n+=65536)globalThis.crypto.getRandomValues(e.subarray(n,Math.min(t,n+65536)));return e}async function F(t){return new Uint8Array(await P().digest("SHA-256",t))}async function Ee(t,e,n,o){let r=De.encode(String(t).normalize("NFC")),s=await P().importKey("raw",r,"PBKDF2",!1,["deriveBits"]);return new Uint8Array(await P().deriveBits({name:"PBKDF2",hash:"SHA-256",salt:e,iterations:n},s,o))}async function ue(t,e,n,o){let r=await P().importKey("raw",t,"HKDF",!1,["deriveBits"]);return new Uint8Array(await P().deriveBits({name:"HKDF",hash:"SHA-256",salt:e,info:De.encode(n)},r,o))}async function de(t){let e=await P().importKey("raw",t.slice(0,32),"AES-GCM",!1,["encrypt","decrypt"]),n=await P().importKey("raw",t.slice(32,64),{name:"HMAC",hash:"SHA-256"},!1,["sign"]);return{aesKey:e,structKey:n}}async function Nn(t,e,n){return de(await Ee(t,e,n,512))}async function Te(t){return P().importKey("raw",t,"AES-GCM",!1,["encrypt","decrypt"])}async function _e(t,e,n,o,r=128){let s={name:"AES-GCM",iv:e,tagLength:r};return n&&(s.additionalData=n),new Uint8Array(await P().encrypt(s,t,o))}async function pe(t,e,n,o,r=128){let s={name:"AES-GCM",iv:e,tagLength:r};return n&&(s.additionalData=n),new Uint8Array(await P().decrypt(s,t,o))}async function Se(t,e,n){let o=new Uint8Array(Math.ceil(n/32)*32),r=De.encode(e),s=[];for(let c=0;c<o.length/32;c++){let i=new Uint8Array(r.length+4);i.set(r),new DataView(i.buffer).setUint32(r.length,c),s.push(P().sign("HMAC",t,i))}return(await Promise.all(s)).forEach((c,i)=>o.set(new Uint8Array(c),i*32)),o.subarray(0,n)}async function st(){let t=await P().generateKey({name:"X25519"},!0,["deriveBits"]);return{privatePkcs8:new Uint8Array(await P().exportKey("pkcs8",t.privateKey)),publicRaw:new Uint8Array(await P().exportKey("raw",t.publicKey))}}async function Hn(){let t=await P().generateKey({name:"Ed25519"},!0,["sign","verify"]);return{privatePkcs8:new Uint8Array(await P().exportKey("pkcs8",t.privateKey)),publicRaw:new Uint8Array(await P().exportKey("raw",t.publicKey))}}async function _t(t,e){let n=await P().importKey("pkcs8",t,{name:"X25519"},!1,["deriveBits"]),o=await P().importKey("raw",e,{name:"X25519"},!1,[]),r=new Uint8Array(await P().deriveBits({name:"X25519",public:o},n,256));if(r.every(s=>s===0))throw new Error("Invalid public key");return r}async function Dn(t,e){let n=await P().importKey("pkcs8",t,{name:"Ed25519"},!1,["sign"]);return new Uint8Array(await P().sign({name:"Ed25519"},n,e))}async function Ot(t,e,n){let o=await P().importKey("raw",t,{name:"Ed25519"},!1,["verify"]);return P().verify({name:"Ed25519"},o,e,n)}function Oe(t){let e="";for(let n of t)e+=String.fromCharCode(n);return btoa(e).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}function Fe(t){let e=t.replace(/-/g,"+").replace(/_/g,"/"),n=atob(e+"===".slice((e.length+3)%4));return Uint8Array.from(n,o=>o.charCodeAt(0))}var ve=new Uint8Array(510),Ke=new Uint8Array(256);(()=>{let t=1;for(let e=0;e<255;e++){ve[e]=t,Ke[t]=e;let n=t<<1;n&256&&(n^=283),t=n^t}for(let e=255;e<510;e++)ve[e]=ve[e-255]})();var Ft=(t,e)=>t===0||e===0?0:ve[Ke[t]+Ke[e]],fr=(t,e)=>t===0?0:ve[(Ke[t]-Ke[e]+255)%255];function Mn(t,e,n){if(!Number.isInteger(e)||!Number.isInteger(n)||e<2||n<e||n>255)throw new RangeError("Need 2 \u2264 threshold \u2264 shares \u2264 255.");let o=Array.from({length:n},(s,c)=>({x:c+1,y:new Uint8Array(t.length)})),r=new Uint8Array(e);for(let s=0;s<t.length;s++){r[0]=t[s],r.set(k(e-1),1);for(let c of o){let i=0;for(let a=e-1;a>=0;a--)i=Ft(i,c.x)^r[a];c.y[s]=i}}return r.fill(0),o}function vt(t){let e=t[0].y.length,n=new Uint8Array(e);for(let o=0;o<t.length;o++){let r=1;for(let s=0;s<t.length;s++)o!==s&&(r=Ft(r,fr(t[s].x,t[s].x^t[o].x)));for(let s=0;s<e;s++)n[s]^=Ft(t[o].y[s],r)}return n}function*_n(t,e,n=5e3){let o=Array.from({length:e},(s,c)=>c),r=0;for(;r++<n;){yield o.slice();let s=e-1;for(;s>=0&&o[s]===t-e+s;)s--;if(s<0)return;o[s]++;for(let c=s+1;c<e;c++)o[c]=o[c-1]+1}}var m=class extends Error{constructor(e,n){super(n),this.name="GenomeCipherError",this.code=e}},B="Could not decode: wrong passphrase or key, or the sequence was changed beyond repair.";var Kt="gcpub1",$t="GC-SECRET-1-";async function On(){let t=await st(),e=await Hn(),n={xPrivate:t.privatePkcs8,edPrivate:e.privatePkcs8,xPublic:t.publicRaw,edPublic:e.publicRaw};return{secret:$t+Oe(U(n.xPrivate,n.edPrivate,n.xPublic,n.edPublic)),publicKey:await ct(n.xPublic,n.edPublic),fingerprint:await qt(n.xPublic,n.edPublic)}}function Ce(t){let e=String(t).split(/\r?\n/).map(o=>o.trim()).find(o=>o.startsWith($t));if(!e)throw new m("KEY","Not a Genome Cipher secret key (expected GC-SECRET-1-\u2026).");let n;try{n=Fe(e.slice($t.length))}catch{throw new m("KEY","Secret key is not valid base64.")}if(n.length!==160)throw new m("KEY","Secret key has the wrong length.");return{xPrivate:n.slice(0,48),edPrivate:n.slice(48,96),xPublic:n.slice(96,128),edPublic:n.slice(128,160)}}async function ct(t,e){let n=U(t,e),o=(await F(n)).slice(0,4);return Kt+Oe(U(n,o))}async function ke(t){let e=String(t).trim();if(!e.startsWith(Kt))throw new m("KEY",`Not a Genome Cipher public key: "${e.slice(0,12)}\u2026"`);let n;try{n=Fe(e.slice(Kt.length))}catch{throw new m("KEY","Public key is not valid base64.")}if(n.length!==68)throw new m("KEY","Public key has the wrong length.");let o=n.slice(0,64);if(!Ae((await F(o)).slice(0,4),n.slice(64)))throw new m("KEY","Public key checksum failed (typo or truncated?).");return{xPublic:o.slice(0,32),edPublic:o.slice(32,64)}}async function Fn(t){let e=typeof t=="string"?Ce(t):t;return ct(e.xPublic,e.edPublic)}async function qt(t,e){let n=await F(U(t,e)),o="";for(let r=0;r<6;r++)for(let s=6;s>=0;s-=2)o+="ACGT"[n[r]>>s&3];return o.match(/.{6}/g).join("-")}var $e=2,G={PASSPHRASE:1,RECIPIENTS:2,SCRYPT:3,QUORUM:4},qe={BYTES:0,TEXT:1,FILE:2},W=32,it=80,Vt=32,jt=128,vn=1,Kn=2,$n=4,Ve="gcshare1",hr=17,Yt=10,Wt=20,ur=256*1024*1024,qn=new Uint8Array(12),at=t=>W+it*t;async function dr(t,e,n){let o=await st(),r=await _t(o.privatePkcs8,e.xPublic),s=await Te(await ue(r,U(o.publicRaw,e.xPublic),"genome-cipher/v2/wrap",256)),c=await _e(s,qn,n,t);return U(o.publicRaw,c)}async function pr(t,e,n){let o=t.slice(0,32),r;try{r=await _t(e.xPrivate,o)}catch{return null}let s=await Te(await ue(r,U(o,e.xPublic),"genome-cipher/v2/wrap",256));try{return await pe(s,qn,n,t.slice(32))}catch{return null}}function Pe(t){if(t.length<W)throw new m("FORMAT","Envelope header is truncated.");let e=t[0];if(e!==$e)throw new m("FORMAT",`Unsupported format version ${e}.`);let n=t[1];if(![G.PASSPHRASE,G.RECIPIENTS,G.SCRYPT,G.QUORUM].includes(n))throw new m("FORMAT","Unknown encryption mode.");if(n===G.QUORUM&&t[2]<2)throw new m("FORMAT","Header has an invalid quorum threshold.");if(n===G.SCRYPT&&(t[2]<Yt||t[2]>Wt))throw new m("FORMAT","Header has an unsupported scrypt cost.");let o=n===G.RECIPIENTS?t[3]:0;if(o>Vt||n===G.RECIPIENTS&&o===0)throw new m("FORMAT","Invalid recipient count.");let r=at(o);if(t.length<r)throw new m("FORMAT","Envelope header is truncated.");return{version:e,mode:n===G.RECIPIENTS?"recipients":n===G.QUORUM?"quorum":"passphrase",threshold:n===G.QUORUM?t[2]:void 0,kdf:n===G.SCRYPT?"scrypt":n===G.PASSPHRASE?"pbkdf2":null,iterations:n===G.PASSPHRASE?t[2]*1e4:void 0,scryptLogN:n===G.SCRYPT?t[2]:void 0,recipients:o,salt:t.slice(4,20),nonce:t.slice(20,32),length:r,bytes:t.slice(0,r)}}function xr(t,e,n,o,r,s,c){let i=O(n||"");if(i.length>255)throw new m("INPUT","File name is longer than 255 bytes.");let a=c===void 0?0:8,l=7+i.length+a+e.length,f=l+r,d=o>1?Math.ceil(f/o)*o:f,p=k(d);p[0]=t,p[1]=(r?vn:0)|(s?Kn:0)|(a?$n:0);let g=new DataView(p.buffer);return g.setUint32(2,e.length),p[6]=i.length,p.set(i,7),a&&g.setBigUint64(7+i.length,BigInt(c)),p.set(e,7+i.length+a),{buf:p,body:l}}function Xt(t,e,n){return n?U(O("genome-cipher/v2/sig2"),t,e,n):U(O("genome-cipher/v2/sig"),t,e)}async function lt(t,e){let n=k(16),o=k(12),r,s;if(e.quorum)n=e.quorum.salt,r=new Uint8Array(W),r.set([$e,G.QUORUM,e.quorum.threshold,0]),r.set(n,4),r.set(o,20),s=await ue(e.quorum.fileKey,n,"genome-cipher/v2/keys",512);else if(e.recipients&&e.recipients.length){if(e.recipients.length>Vt)throw new m("INPUT",`At most ${Vt} recipients.`);let h=[];for(let A of e.recipients)h.push(await ke(A));let u=h.length;if(e.hideRecipientCount!==!1)for(u=1;u<h.length;)u*=2;let y=new Uint8Array(W);y.set([$e,G.RECIPIENTS,0,u]),y.set(n,4),y.set(o,20);let b=k(32),x=[];for(let A of h)x.push(await dr(b,A,y));for(;x.length<u;)x.push(k(it));for(let A=x.length-1;A>0;A--){let T=k(1)[0]%(A+1);[x[A],x[T]]=[x[T],x[A]]}r=U(y,...x),s=await ue(b,n,"genome-cipher/v2/keys",512)}else{if(typeof e.passphrase!="string"||!e.passphrase)throw new m("INPUT","A passphrase or at least one recipient is required.");if(r=new Uint8Array(W),r.set(n,4),r.set(o,20),e.kdf==="pbkdf2"){let h=Math.min(255,Math.max(1,Math.round((e.iterations??6e5)/1e4)));r.set([$e,G.PASSPHRASE,h,0]),s=await Ee(e.passphrase,n,h*1e4,512)}else{let h=e.scryptLogN??hr;if(!Number.isInteger(h)||h<Yt||h>Wt)throw new m("INPUT",`scryptLogN must be an integer from ${Yt} to ${Wt}.`);r.set([$e,G.SCRYPT,h,0]),s=await Me(e.passphrase,n,h,64)}}let{aesKey:c,structKey:i}=await de(s),a=e.signWith?typeof e.signWith=="string"?Ce(e.signWith):e.signWith:null,l=t.data,f=!1;if(e.compress!==!1&&l.length>=64){let h=await Rn(l);h.length<l.length&&(l=h,f=!0)}let d=Qt(e.expires),{buf:p,body:g}=xr(t.kind,l,t.filename,e.pad??64,a?jt:0,f,d);if(a){let h=await Dn(a.edPrivate,Xt(r,p.subarray(0,g),a.xPublic));p.set(U(a.xPublic,a.edPublic,h),g)}let w=await _e(c,o,r,p);return{header:r,ciphertext:w,structKey:i}}async function ft(t,e){if(t.mode==="quorum")return gr(t,e);if(t.mode==="passphrase"){if(typeof e.passphrase!="string"||!e.passphrase)throw new m("NEEDS_PASSPHRASE","This sequence is locked with a passphrase.");if(t.kdf==="scrypt")return de(await Me(e.passphrase,t.salt,t.scryptLogN,64));if(t.iterations<1e4)throw new m("FORMAT","Header has an invalid iteration count.");return de(await Ee(e.passphrase,t.salt,t.iterations,512))}if(!e.identity)throw new m("NEEDS_IDENTITY",`This sequence is encrypted to ${t.recipients} public key(s). Provide your secret key.`);let n=typeof e.identity=="string"?Ce(e.identity):e.identity,o=t.bytes.slice(0,W);for(let r=0;r<t.recipients;r++){let s=t.bytes.slice(W+r*it,W+(r+1)*it),c=await pr(s,n,o);if(c)return de(await ue(c,t.salt,"genome-cipher/v2/keys",512))}throw new m("AUTH_FAILED","This sequence was not encrypted to your key, or it was changed beyond repair.")}async function ht(t,e,n){if(n.length<16)throw new m("AUTH_FAILED",B);let o;try{o=await pe(e,t.nonce,t.bytes,n)}catch{throw new m("AUTH_FAILED",B)}if(o.length<7)throw new m("CORRUPT","Decrypted payload is too short.");let r=o[0],s=o[1],c=new DataView(o.buffer,o.byteOffset,o.byteLength),i=c.getUint32(2),a=o[6],l=s&$n?8:0,f=7+a+l+i,d=!!(s&vn);if(f+(d?jt:0)>o.length)throw new m("CORRUPT","Decrypted payload is malformed.");let p={kind:r===qe.TEXT?"text":r===qe.FILE?"file":"bytes",bytes:o.slice(7+a+l,f),filename:a?new TextDecoder().decode(o.subarray(7,7+a)):void 0,signature:null};if(l){let g=Number(c.getBigUint64(7+a));p.expiresAt=new Date(g*1e3).toISOString(),p.expired=Date.now()>g*1e3}if(s&Kn)try{p.bytes=await Bn(p.bytes,ur)}catch{throw new m("CORRUPT","Compressed payload could not be expanded (corrupt or over the 256 MB limit).")}if(d){let g=o.subarray(f,f+jt),w=g.slice(0,32),h=g.slice(32,64),u=g.slice(64),y=o.subarray(0,f),b=await Ot(h,u,Xt(t.bytes,y,w)),x=!1;!b&&await Ot(h,u,Xt(t.bytes,y))&&(b=!0,x=!0),p.signature={valid:b,legacy:x,publicKey:await ct(w,h),fingerprint:await qt(w,h)}}return p.kind==="text"&&(p.text=new TextDecoder().decode(p.bytes)),p}function je(t,e){if(typeof t=="string")return{kind:qe.TEXT,data:O(t)};let n;if(t instanceof Uint8Array)n=t;else if(t instanceof ArrayBuffer)n=new Uint8Array(t);else if(ArrayBuffer.isView(t))n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);else throw new m("INPUT","Input must be a string, Uint8Array or ArrayBuffer.");return e?{kind:qe.FILE,data:n,filename:e}:{kind:qe.BYTES,data:n}}function xe(t){if(typeof t=="string"){if(t.includes("GC-SECRET-1-"))return{identity:t};let e=t.trim().split(/\s+/);return e.every(n=>n.startsWith(Ve)&&n.length===Ve.length+68)?{shares:e}:{passphrase:t}}return Array.isArray(t)?{shares:t}:t||{}}function Qt(t){if(t==null||t==="")return;let e;if(t instanceof Date)e=t.getTime();else if(typeof t=="number")e=t;else{let n=/^\s*(\d+)\s*(m|h|d|w)\s*$/i.exec(String(t));n?e=Date.now()+Number(n[1])*{m:6e4,h:36e5,d:864e5,w:6048e5}[n[2].toLowerCase()]:e=Date.parse(String(t))}if(!Number.isFinite(e))throw new m("INPUT",`Could not read the expiry "${t}". Use a date like 2027-01-31 or a duration like 7d.`);if(e<=Date.now())throw new m("INPUT","The expiry is in the past.");return Math.floor(e/1e3)}async function Vn(t){return(await F(U(O("genome-cipher/v2/quorum-check"),t))).slice(0,4)}async function ut(t,e){if(!Number.isInteger(t)||!Number.isInteger(e)||t<2||e<t||e>255)throw new m("INPUT","A quorum needs 2 \u2264 threshold \u2264 shares \u2264 255.");let n=k(32),o=k(16),r=await Vn(n),s=[];for(let c of Mn(n,t,e)){let i=U(o.slice(0,8),Uint8Array.of(c.x,t,e),c.y,r);s.push(Ve+Oe(U(i,(await F(i)).slice(0,4))))}return{quorum:{threshold:t,fileKey:n,salt:o},shares:s}}async function zt(t){let e=String(t).trim();if(!e.startsWith(Ve))throw new m("KEY",`Not a Genome Cipher share: "${e.slice(0,12)}\u2026"`);let n;try{n=Fe(e.slice(Ve.length))}catch{throw new m("KEY","Share is not valid base64.")}if(n.length!==51)throw new m("KEY","Share has the wrong length.");if(!Ae((await F(n.slice(0,47))).slice(0,4),n.slice(47)))throw new m("KEY","Share checksum failed (typo or truncated?).");return{id:n.slice(0,8),x:n[8],threshold:n[9],total:n[10],y:n.slice(11,43),check:n.slice(43,47)}}async function gr(t,e){let n=e.shares||[];if(!n.length)throw new m("NEEDS_SHARES",`This sequence needs ${t.threshold} shares to open.`);let o=new Map;for(let i of n){let a=await zt(i);if(!Ae(a.id,t.salt.slice(0,8)))throw new m("KEY",`Share #${a.x} belongs to a different message.`);o.has(a.x)||o.set(a.x,a)}let r=[...o.values()];if(r.length<t.threshold)throw new m("NEEDS_SHARES",`This sequence needs ${t.threshold} different shares; got ${r.length}.`);let s=new Map;for(let i of r)s.set(i.check.join(","),(s.get(i.check.join(","))||0)+1);let c=[...s].sort((i,a)=>a[1]-i[1])[0][0];for(let i of _n(r.length,t.threshold)){let a=i.map(f=>r[f]),l=vt(a);if((await Vn(l)).join(",")===c){let f=await de(await ue(l,t.salt,"genome-cipher/v2/keys",512)),d=new Set(a.map(p=>p.x));return e.quorumReport={threshold:t.threshold,sharesGiven:r.length,sharesUsed:[...d].sort((p,g)=>p-g),badShares:r.length>t.threshold?await mr(r,l,d):[]},f}}throw new m("AUTH_FAILED",`No ${t.threshold} of these shares combine correctly. Some may be damaged or from another message.`)}async function mr(t,e,n){let o=t.filter(s=>n.has(s.x)),r=[];for(let s of t){if(n.has(s.x))continue;let c=vt([...o.slice(1),s]);Ae(c,e)||r.push(s.x)}return r}function D(t){let e=String(t).split(/\r?\n/).filter(o=>!/^\s*[>;]/.test(o)).join("").replace(/[\s\d]+/g,""),n=e.search(/[^ACGTacgt]/);if(n!==-1)throw new m("FORMAT",`Unexpected character "${e[n]}" at base ${n+1}. Only A, C, G and T are allowed.`);return e}function X(t){let e=String(t).split(/\r?\n/).map(o=>o.trim()),n=[];if(e.some(o=>o.startsWith(">"))){let o=null;for(let r of e)r.startsWith(">")?(o!==null&&n.push(o),o=""):o!==null&&r&&!r.startsWith(";")&&(o+=r.replace(/[\s\d]+/g,""));o!==null&&n.push(o)}else if(e.find(o=>o)?.startsWith("@"))for(let o=0;o<e.length;o++)e[o].startsWith("@")&&o+1<e.length&&(n.push(e[o+1]),o+=3);else for(let o of e)o&&n.push(o.replace(/[\s\d]+/g,""));return n.filter(o=>o.length).map(o=>o.toUpperCase())}function N(t){let e=0;for(let n of t)(n==="G"||n==="C"||n==="g"||n==="c")&&e++;return t.length?e/t.length:0}var wr={A:"T",C:"G",G:"C",T:"A",a:"t",c:"g",g:"c",t:"a"};function H(t){let e="";for(let n=t.length-1;n>=0;n--)e+=wr[t[n]]??"N";return e}function Ye(t){let e=t.toUpperCase(),n=e.length?1:0,o=1;for(let r=1;r<e.length;r++)o=e[r]===e[r-1]?o+1:1,o>n&&(n=o);return n}var Zt={BsaI:"GGTCTC",BsmBI:"CGTCTC",BbsI:"GAAGAC",EcoRI:"GAATTC",BamHI:"GGATCC",HindIII:"AAGCTT",XhoI:"CTCGAG",NotI:"GCGGCCGC"};function We(t,e=Zt){let n=t.toUpperCase(),o=H(n),r=[];for(let[s,c]of Object.entries(e)){let i=0;for(let a of c===H(c)?[n]:[n,o]){let l=a.indexOf(c);for(;l!==-1;)i++,l=a.indexOf(c,l+1)}i&&r.push({enzyme:s,site:c,count:i})}return r}function jn(t,{window:e=50}={}){let n=D(t).toUpperCase(),o=1,r=0;if(n.length>=e){let l=0;for(let f=0;f<n.length;f++)(n[f]==="G"||n[f]==="C")&&l++,f>=e&&(n[f-e]==="G"||n[f-e]==="C")&&l--,f>=e-1&&(o=Math.min(o,l/e),r=Math.max(r,l/e))}else o=r=N(n);let s=Ye(n),c=We(n),i=[],a=N(n);(a<.4||a>.6)&&i.push(`overall GC ${(a*100).toFixed(0)}% is outside 40\u201360%`),(o<.25||r>.75)&&i.push(`local GC swings from ${(o*100).toFixed(0)}% to ${(r*100).toFixed(0)}% (${e}-base window)`),s>5&&i.push(`a run of ${s} identical bases`);for(let l of c)i.push(`${l.enzyme} site (${l.site}) \xD7${l.count}`);return{length:n.length,gcContent:a,minWindowGc:o,maxWindowGc:r,maxHomopolymer:s,restrictionSites:c,issues:i,ok:i.length===0}}function dt(t,e){let n=D(t),o=Array.from(k(3),s=>s.toString(16).padStart(2,"0")).join(""),r=[`>${e||`seq_${o} synthetic construct, complete sequence, ${n.length} bp`}`];for(let s=0;s<n.length;s+=70)r.push(n.slice(s,s+70));return r.join(`
+`)+`
+`}function Yn(t,e){let n=O(e);if(n.length>255)throw new m("INPUT","Watermark is longer than 255 bytes.");let o=new Uint8Array(n.length+1);if(o[0]=n.length,o.set(n,1),o.length*8>t.length)throw new m("INPUT","Watermark is too long for this sequence.");let r="";for(let s=0;s<t.length;s++){let c=o[(s>>3)%o.length]>>7-(s&7)&1;r+=c?t[s].toLowerCase():t[s].toUpperCase()}return r}function ge(t){let e=D(t);if(!/[acgt]/.test(e)||!/[ACGT]/.test(e))return null;let n=c=>e[c]>="a"?1:0,o=c=>{let i=0;for(let a=0;a<8;a++)i=i<<1|n(c*8+a);return i},r=o(0);if(r===0||(r+1)*8>e.length)return null;let s=new Uint8Array(r);for(let c=0;c<r;c++)s[c]=o(c+1);if((r+1)*16<=e.length){for(let c=0;c<=r;c++)if(o(r+1+c)!==(c===0?r:s[c-1]))return null}try{return new TextDecoder("utf-8",{fatal:!0}).decode(s)}catch{return null}}function Wn(t,{count:e,rate:n}={}){let o=D(t).split(""),r=e??Math.round((n??.001)*o.length);if(r>o.length)throw new m("INPUT","More mutations than bases.");let s=new Set;for(;s.size<r;)s.add(new DataView(k(4).buffer).getUint32(0)%o.length);for(let c of s){let i=o[c]>="a",l="ACGT".replace(o[c].toUpperCase(),"")[k(1)[0]%3];o[c]=i?l.toLowerCase():l}return{sequence:o.join(""),positions:[...s].sort((c,i)=>c-i)}}var Jt=Object.freeze({iterations:6e5,pad:64,ecc:16,watermark:"",format:"raw"}),K=Sn+En,en=8,tn=8,vs=(en+tn)*6,nn=16,on=21,rn=8,yr=41,br=24,Ar=73,Qn=t=>rn+t%yr,zn=t=>br+t%Ar,Zn=Ne(An);function Jn(t){let e=new Array(Math.floor(t.length/3));for(let n=0;n<e.length;n++)e[n]=t.substr(n*3,3);return e}function Er(t){let e=k(t),n="";for(let r=0;r<t-23;r++)n+="ACGT"[e[1+r]&3];let o="";for(let r=0;r<8;r++)o+=e[t-1-r]&1?"C":"T";return"GT"+(e[0]&1?"A":"G")+"AGT"+n+"TACTAAC"+o+"AG"}var Xn=(t,e)=>Gt(Be(t,e),Zn,k).join("");function Xe(t,e,n,o){let s=bn(n,o)*6;if(e+s>t.length)throw new m("FORMAT","Sequence is too short.");let{bytes:c}=Ze(Jn(t.slice(e,e+s)),Zn),i=me(c,o);return{data:i.data,corrected:i.corrected,end:e+s}}async function Tr(t,e,n,o){let r=t.length,s=await Se(e,n,2*(Math.ceil(r/rn)+2)),c=0,i=0,a={exons:0,introns:0};for(;;){let l=Qn(s[i++]);if(l>=r-c)return o("exon",t.slice(c,r).join("")),a.exons++,a;o("exon",t.slice(c,c+l).join("")),a.exons++,c+=l,o("intron",Er(zn(s[i++]))),a.introns++}}async function eo(t,e,n,o,r){let s=t.length-e-on;if(s<=0)throw new m("FORMAT","Sequence is too short.");let c=await Se(n,o,2*(Math.ceil(s/(3*rn))+2)),i=[],a=e,l=s,f=0;for(;;){if(l<=0||f>=c.length)throw new m("AUTH_FAILED",B);let d=Qn(c[f++]),p=3*d>=l?l:3*d;if(p%3)throw new m("AUTH_FAILED",B);for(let w of Jn(t.slice(a,a+p)))i.push(w);if(r.push({type:"exon",start:a,end:a+p}),a+=p,l-=p,l===0)break;let g=zn(c[f++]);if(g>=l)throw new m("AUTH_FAILED",B);r.push({type:"intron",start:a,end:a+g}),a+=g,l-=g}if(r.push({type:"trailer",start:a,end:t.length}),i.length%2)throw new m("AUTH_FAILED",B);return i}async function to(t,e){let n={...Jt,...e};if(!(n.ecc===0||Number.isInteger(n.ecc)&&n.ecc>=2&&n.ecc<=128&&n.ecc%2===0))throw new m("INPUT","ecc must be 0 or an even number from 2 to 128.");let o=je(t,n.filename),{header:r,ciphertext:s,structKey:c}=await lt(o,n),i=Pe(r),a=new Uint8Array(en);a.set([2,n.ecc,i.recipients]);let l=Be(s,n.ecc),f=ze(await Se(c,"genome-cipher/v2/aa-map",17)),d=Gt(l,Ne(f),k),p=[],g=[],w=0,h=(b,x)=>{g.push({type:b,start:w,end:w+x.length}),p.push(x),w+=x.length};h("leader",K),h("header",Xn(a,tn)+Xn(r,nn));let u=await Tr(d,c,"genome-cipher/v2/layout",h);h("trailer",Tn[k(1)[0]%3]+It+"A".repeat(12));let y=p.join("");return n.watermark&&(y=Yn(y,n.watermark)),{sequence:n.format==="fasta"?dt(y):y,raw:y,segments:g,stats:{mode:"gene",version:2,encryption:i.mode,recipientsAtMost:i.recipients,kdf:i.kdf,signed:!!n.signWith,inputBytes:o.data.length,ciphertextBytes:s.length,eccBytes:l.length,codingCodons:d.length,exons:u.exons,introns:u.introns,bases:y.length,gcContent:N(y),ecc:n.ecc,alphabet:f.join("")}}}function no(t){try{let e=Xe(t,K.length,en,tn);return e.data[0]!==2?null:{ecc:e.data[1],recipients:e.data[2],corrected:e.corrected,end:e.end}}catch{return null}}function oo(t){let e=t.toUpperCase();if(e.length<108+on)return!1;let n=(o,r)=>[...o].reduce((s,c,i)=>s+(c!==r[i]),0);return n(e.slice(0,12),K)<=4||n(e.slice(-18),It+"A".repeat(12))<=4}async function ro(t,e){let n=xe(e),o=D(t),r=o.toUpperCase();if(r.length<108+on)throw new m("FORMAT","Sequence is too short to be a Genome Cipher gene.");let s=no(r);if(!s)return Sr(o,r,n);let c;try{c=Xe(r,s.end,at(s.recipients),nn)}catch(u){throw u.code==="FORMAT"?u:new m("CORRUPT","The header region is too damaged to read.")}let i=Pe(c.data),{aesKey:a,structKey:l}=await ft(i,n),f=[{type:"leader",start:0,end:K.length},{type:"header",start:K.length,end:c.end}],d=await eo(r,c.end,l,"genome-cipher/v2/layout",f),p=ze(await Se(l,"genome-cipher/v2/aa-map",17)),{bytes:g}=Ze(d,Ne(p)),w;try{w=me(g,s.ecc)}catch{throw new m("AUTH_FAILED",B)}return{...await ht(i,a,w.data),mode:"gene",version:2,encryption:i.mode,segments:f,corrected:{header:s.corrected+c.corrected,body:w.corrected},watermark:ge(o)}}var Ue={HEADER_LEN:32,HEADER_ECC:8,BODY_START:252};async function Sr(t,e,n){if(typeof n.passphrase!="string"||!n.passphrase)throw new m("NEEDS_PASSPHRASE","This sequence is locked with a passphrase.");let o;try{o=Xe(e,K.length,Ue.HEADER_LEN,Ue.HEADER_ECC)}catch{throw new m("CORRUPT","The header region is too damaged to read.")}let r=o.data;if(r[0]!==1)throw new m("FORMAT",`Unsupported format version ${r[0]}.`);let{aesKey:s,structKey:c}=await Nn(n.passphrase,r.slice(4,20),r[1]*1e4),i=[{type:"leader",start:0,end:K.length},{type:"header",start:K.length,end:Ue.BODY_START}],a=await eo(e,Ue.BODY_START,c,"genome-cipher/v1/layout",i),l=ze(await Se(c,"genome-cipher/v1/aa-map",17)),{bytes:f}=Ze(a,Ne(l)),d,p;try{d=me(f,r[2]),p=await pe(s,r.slice(20,32),r,d.data)}catch{throw new m("AUTH_FAILED",B)}let g=new DataView(p.buffer,p.byteOffset),w=p[0],h=g.getUint32(1),u=p[5];if(6+u+h>p.length)throw new m("CORRUPT","Decrypted payload is malformed.");let y={kind:w===1?"text":w===2?"file":"bytes",bytes:p.slice(6+u,6+u+h),filename:u?new TextDecoder().decode(p.subarray(6,6+u)):void 0,signature:null,mode:"gene",version:1,encryption:"passphrase",segments:i,corrected:{header:o.corrected,body:d.corrected},watermark:ge(t)};return y.kind==="text"&&(y.text=new TextDecoder().decode(y.bytes)),y}function so(t){let e=t.toUpperCase(),n=no(e);if(n)try{let o=Xe(e,n.end,at(n.recipients),nn),r=Pe(o.data),s={version:2,encryption:r.mode,ecc:n.ecc,headerRepairs:n.corrected+o.corrected};return r.mode==="recipients"?s.recipientsAtMost=r.recipients:r.kdf==="scrypt"?Object.assign(s,{kdf:"scrypt",scryptLogN:r.scryptLogN}):Object.assign(s,{kdf:"pbkdf2",iterations:r.iterations}),s}catch(o){return{version:2,error:o.message}}try{let o=Xe(e,K.length,Ue.HEADER_LEN,Ue.HEADER_ECC);return{version:o.data[0],encryption:"passphrase",kdf:"pbkdf2",iterations:o.data[1]*1e4,ecc:o.data[2],headerRepairs:o.corrected}}catch{return{error:"Header could not be read."}}}var Ie={EGFP:{name:"EGFP",description:"Enhanced green fluorescent protein (Aequorea victoria), 239 aa",source:"https://www.fpbase.org/protein/egfp/",sequence:"MVSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKQHDFFKSAMPEGYVQERTIFFKDDGNYKTRAEVKFEGDTLVNRIELKGIDFKEDGNILGHKLEYNYNSHNVYIMADKQKNGIKVNFKIRHNIEDGSVQLADHYQQNTPIGDGPVLLPDNHYLSTQSALSKDPNEKRDHMVLLEFVTAAGITLGMDELYK"}};var co=6e5,io=17,Ge=8,ao=8,sn=Ge+ao+1,lo=new Uint8Array(12),cn=new Map([...V].map(([t,e])=>[t,e.slice().sort()]));function pt(t="EGFP"){let e=String(t).trim(),n=Ie[e.toUpperCase()],o=(n?n.sequence:e).toUpperCase().replace(/[\s\d*]+/g,""),r=o.search(/[^ACDEFGHIKLMNPQRSTVWY]/);if(r!==-1)throw new m("INPUT",`"${o[r]}" is not one of the 20 standard amino acids.`);if(!o.length)throw new m("INPUT","Protein sequence is empty.");return{name:n?n.name:"custom protein",sequence:o}}function an(t){return Array.from(t,e=>cn.get(e).length)}function ln(t){let e=1n;for(let o of t)e*=BigInt(o);let n=0;for(;256n**BigInt(n+1)<=e;)n++;return{N:e,L:n}}function xt(t="EGFP"){let e=pt(t),{N:n,L:o}=ln(an(e.sequence));return{protein:e.name,aminoAcids:e.sequence.length,bits:n.toString(2).length-1,hiddenBytes:o,messageBytes:Math.max(0,o-sn)}}function fo(t){let e=0n;for(let n of t)e=e<<8n|BigInt(n);return e}function Cr(t,e){let n=new Uint8Array(e);for(let o=e-1;o>=0;o--)n[o]=Number(t&255n),t>>=8n;return n}function kr(t){if(t<=1n)return 0n;let e=Math.ceil(t.toString(16).length/2)+8;return fo(k(e))%t}async function ho(t,e,n){return n.kdf==="pbkdf2"?Te(await Ee(t,e,n.iterations,256)):Te(await Me(t,e,n.scryptLogN,32))}async function gt(t,e,{protein:n="EGFP",kdf:o="scrypt",scryptLogN:r=io,iterations:s=co,stopCodon:c="TAA"}={}){if(typeof e!="string"||!e)throw new m("INPUT","A non-empty passphrase is required.");let i=pt(n),a=an(i.sequence),{N:l,L:f}=ln(a),d=typeof t=="string"?new TextEncoder().encode(t):t,p=f-sn;if(p<0||d.length>Math.min(p,255))throw new m("CAPACITY",`Message is ${d.length} bytes; ${i.name} can hide at most ${Math.max(0,Math.min(p,255))}.`);let g=k(f-Ge-ao);g[0]=d.length,g.set(d,1);let w=k(Ge),h=await _e(await ho(e,w,{kdf:o,scryptLogN:r,iterations:s}),lo,null,g,64),u=new Uint8Array(f);u.set(w),u.set(h,Ge);let y=256n**BigInt(f),b=fo(u)+y*kr(l/y),x="";for(let A=0;A<i.sequence.length;A++){let T=cn.get(i.sequence[A]),E=BigInt(T.length);x+=T[Number(b%E)],b/=E}return x+=c,{sequence:x,protein:i.sequence,stats:{mode:"glow",protein:i.name,aminoAcids:i.sequence.length,messageBytes:d.length,capacityBytes:p,bases:x.length,gcContent:N(x)}}}function mt(t){let e=D(t).toUpperCase(),n="";for(let o=0;o+3<=e.length;o+=3){let r=j.get(e.slice(o,o+3));if(r==="*")break;n+=r}return n}async function wt(t,e,{kdf:n,scryptLogN:o=io,iterations:r=co}={}){if(typeof e!="string"||!e)throw new m("NEEDS_PASSPHRASE","This sequence is locked with a passphrase.");let s=D(t).toUpperCase(),c=[];for(let h=0;h+3<=s.length;h+=3){let u=s.slice(h,h+3);if(j.get(u)==="*")break;c.push(u)}if(!c.length)throw new m("FORMAT","No coding sequence found.");let i=c.map(h=>j.get(h)).join(""),a=an(i),{L:l}=ln(a);if(l<sn)throw new m("FORMAT","This coding sequence is too short to hold a hidden message.");let f=0n;for(let h=c.length-1;h>=0;h--){let u=cn.get(i[h]);f=f*BigInt(u.length)+BigInt(u.indexOf(c[h]))}let d=Cr(f%256n**BigInt(l),l),p=n?[n]:["scrypt","pbkdf2"],g=null;for(let h of p)try{g=await pe(await ho(e,d.slice(0,Ge),{kdf:h,scryptLogN:o,iterations:r}),lo,null,d.slice(Ge),64);break}catch{}if(!g)throw new m("AUTH_FAILED",B);if(g[0]+1>g.length)throw new m("CORRUPT","Hidden payload is malformed.");let w=g.slice(1,1+g[0]);return{mode:"glow",kind:"text",bytes:w,text:new TextDecoder().decode(w),protein:i,signature:null}}function Le(t){let e=t>>>0;return()=>{e=e+2654435769>>>0;let n=e;return n=Math.imul(n^n>>>16,2246822507)>>>0,n=Math.imul(n^n>>>13,3266489909)>>>0,(n^n>>>16)>>>0}}var fn=new Map;function Pr(t){if(fn.has(t))return fn.get(t);let e=.1,n=.05,o=Math.max(1,e*Math.log(t/n)*Math.sqrt(t)),r=Math.max(1,Math.min(t,Math.floor(t/o))),s=new Array(t+1).fill(0);for(let l=1;l<=t;l++){let f=l===1?1/t:1/(l*(l-1)),d=0;l<r?d=o/(t*l):l===r&&(d=o*Math.log(o/n)/t),s[l]=f+Math.max(0,d)}let c=s.reduce((l,f)=>l+f,0),i=new Array(t+1).fill(0),a=0;for(let l=1;l<=t;l++)a+=s[l]/c,i[l]=l===t?4294967296:Math.round(Math.round(a*1e9)*4.294967296);return fn.set(t,i),i}function uo(t,e){let n=Le(t),o=Pr(e),r=n(),s=1;for(;s<e&&o[s]<=r;)s++;let c=new Set;for(;c.size<s;)c.add(n()%e);return[...c].sort((i,a)=>i-a)}var po=4,xo=t=>Math.ceil(t/20)+6,go=t=>xo(t)+po;function mo(t,e){let n=xo(e),o=Le((1347568963^t)>>>0),r=new Set;for(;r.size<3;)r.add(o()%n);let s=o();for(let c=0;c<po;c++)s>>>c&1&&r.add(n+c);return[...r].sort((c,i)=>c-i)}function wo(t){let e=t.length,n=go(e),o=Array.from({length:n},()=>new Uint8Array(t[0].length));for(let r=0;r<e;r++)for(let s of mo(r,e)){let c=o[s],i=t[r];for(let a=0;a<c.length;a++)c[a]^=i[a]}return[...t,...o]}function yo(t,e){let n=t.length,o=t,r=uo(e,n),s=Uint8Array.from(o[r[0]]);for(let c=1;c<r.length;c++){let i=o[r[c]];for(let a=0;a<s.length;a++)s[a]^=i[a]}return s}function bo(t,e,n){let o=go(e),r=e+o,s=new Array(r).fill(null),c=0,i=t.map(x=>({idx:new Set(uo(x.seed,r)),data:Uint8Array.from(x.data)})),a=Array.from({length:o},(x,A)=>new Set([e+A]));for(let x=0;x<e;x++)for(let A of mo(x,e))a[A].add(x);for(let x of a)i.push({idx:x,data:new Uint8Array(n)});let l=Array.from({length:r},()=>[]);i.forEach((x,A)=>x.idx.forEach(T=>l[T].push(A)));let f=(x,A)=>{for(let T=0;T<x.length;T++)x[T]^=A[T]},d=i.filter(x=>x.idx.size===1);for(;d.length;){let x=d.pop();if(x.idx.size!==1)continue;let A=x.idx.values().next().value;if(!s[A]){s[A]=x.data,c++;for(let T of l[A]){let E=i[T];E===x||!E.idx.has(A)||(f(E.data,x.data),E.idx.delete(A),E.idx.size===1&&d.push(E))}}}let p=()=>{let x=s.slice(0,e);return{chunks:x,solved:x.filter(Boolean).length}};if(c===r)return p();let g=[],w=new Map;for(let x=0;x<r;x++)s[x]||w.set(x,g.push(x)-1);let h=Math.ceil(g.length/32),u=[];for(let x of i){if(!x.idx.size)continue;let A=new Uint32Array(h),T=Uint8Array.from(x.data),E=!1;for(let C of x.idx)if(s[C])f(T,s[C]);else{let L=w.get(C);A[L>>>5]^=1<<(L&31),E=!0}E&&u.push({bits:A,data:T})}let y=new Array(g.length).fill(-1),b=0;for(let x=0;x<g.length&&b<u.length;x++){let A=x>>>5,T=1<<(x&31),E=b;for(;E<u.length&&!(u[E].bits[A]&T);)E++;if(E!==u.length){[u[b],u[E]]=[u[E],u[b]];for(let C=0;C<u.length;C++)if(C!==b&&u[C].bits[A]&T){for(let L=0;L<h;L++)u[C].bits[L]^=u[b].bits[L];f(u[C].data,u[b].data)}y[x]=b++}}for(let x=0;x<g.length;x++){if(y[x]===-1)continue;let A=u[y[x]].bits,T=0;for(let E=0;E<h&&T<2;E++){let C=A[E];for(;C&&T<2;)C&=C-1,T++}T===1&&(s[g[x]]=u[y[x]].data,c++)}return p()}var Ur=8;function hn(t,e=Ur){let n=new Set;for(let o=0;o+e<=t.length;o++)n.add(t.slice(o,o+e));return n}function Ao(t,e){let n=hn(e,6),o=0;for(let r of hn(t,6))n.has(r)&&o++;return o}function Eo(t,e,n){let o=H(n),r=[];for(let s of t){let c=f=>Ao(f.slice(0,30),e)+Ao(f.slice(-30),o),i=c(s),a=H(s),l=c(a);Math.max(i,l)>=4&&r.push(i>=l?s:a)}return r}function To(t,{minShared:e=.25}={}){let n=new Map,o=[];for(let r of t){let s=hn(r),c=new Map;for(let l of s)for(let f of n.get(l)||[])c.set(f,(c.get(f)||0)+1);let i=-1,a=0;for(let[l,f]of c)f>a&&([i,a]=[l,f]);if(i!==-1&&a>=e*s.size)o[i].push(r);else{let l=o.push([r])-1;for(let f of s)n.has(f)||n.set(f,[]),n.get(f).push(l)}}return o}function Ir(t,e,n=24){let o=t.length,r=e.length,s=2*n+1,c=1e9,i=new Float64Array((o+1)*s).fill(c),a=new Uint8Array((o+1)*s),l=(h,u)=>h*s+(u-h+n),f=(h,u)=>u-h>=-n&&u-h<=n&&u>=0&&u<=r;i[l(0,0)]=0;for(let h=0;h<=o;h++)for(let u=Math.max(0,h-n);u<=Math.min(r,h+n);u++){if(h===0&&u===0)continue;let y=c,b=0;if(h>0&&u>0&&f(h-1,u-1)){let x=i[l(h-1,u-1)]+(t[h-1]===e[u-1]?0:1);x<y&&([y,b]=[x,0])}if(h>0&&f(h-1,u)){let x=i[l(h-1,u)]+1;x<y&&([y,b]=[x,1])}if(u>0&&f(h,u-1)){let x=i[l(h,u-1)]+1;x<y&&([y,b]=[x,2])}i[l(h,u)]=y,a[l(h,u)]=b}if(!f(o,r))return null;let d=new Array(o).fill("-"),p=Array.from({length:o+1},()=>""),g=o,w=r;for(;g>0||w>0;){let h=a[l(g,w)];g>0&&w>0&&h===0?(d[g-1]=e[w-1],g--,w--):g>0&&(h===1||w===0)?(d[g-1]="-",g--):(p[g]=e[w-1]+p[g],w--)}return{cols:d,ins:p}}function So(t,e,n=3){let o=t.slice().sort((s,c)=>Math.abs(s.length-e)-Math.abs(c.length-e))[0],r=[];for(let s=0;s<n;s++){let c=o.length,i=Array.from({length:c},()=>({A:0,C:0,G:0,T:0,"-":0})),a=Array.from({length:c+1},()=>new Map),l=0;for(let p of t){let g=Ir(o,p);g&&(l++,g.cols.forEach((w,h)=>i[h][w]++),g.ins.forEach((w,h)=>{w&&a[h].set(w[0],(a[h].get(w[0])||0)+1)}))}if(!l)return null;let f="",d=[];for(let p=0;p<=c&&([...a[p].values()].reduce((h,u)=>h+u,0)*2>l&&(f+=[...a[p]].sort((h,u)=>u[1]-h[1])[0][0]),p!==c);p++){let w=Object.entries(i[p]).sort((h,u)=>u[1]-h[1]);w[0][0]!=="-"&&(w[1][1]===w[0][1]&&w[1][0]!=="-"&&d.push([f.length,w.filter(([h,u])=>u===w[0][1]&&h!=="-").map(([h])=>h)]),f+=w[0][0])}if(r=d,f===o)break;o=f}return{sequence:o,ties:r}}var I=Object.freeze({forwardPrimer:"CTGACACTGATGCATCCGAA",reversePrimer:"GTCAGTACGATCGTTGCAGA",chunk:24,parity:6,payloadBytes:36,payloadBases:144}),$=20+I.payloadBases+20,Gr={BsaI:"GGTCTC",BsmBI:"CGTCTC"},Lr=Object.freeze({redundancy:.5,minGc:.4,maxGc:.6,maxRun:3,pad:64,iterations:6e5}),ko=t=>{let e=Le(t);return Uint8Array.from({length:I.payloadBytes},()=>e()&255)},Po=ko(1734570034),Rr=ko(1734570033);function Uo(t){let e=Le((t^1835103083)>>>0);return Uint8Array.from({length:I.chunk},()=>e()&255)}function Br(t){let e="";for(let n of t)e+="ACGT"[n>>6]+"ACGT"[n>>4&3]+"ACGT"[n>>2&3]+"ACGT"[n&3];return e}var Nr={A:0,C:1,G:2,T:3};function Hr(t){let e=new Uint8Array(t.length/4);for(let n=0;n<e.length;n++){let o=0;for(let r=0;r<4;r++){let s=Nr[t[4*n+r]];if(s===void 0)return null;o=o<<2|s}e[n]=o}return e}function Dr(t,e){let n=N(t);return n<e.minGc||n>e.maxGc||Ye(t)>e.maxRun?!1:We(t,Gr).length===0}async function yt(t,e={}){let n={...Lr,...e},{header:o,ciphertext:r}=await lt(je(t,n.filename),n),s=U(o,r),c=new Uint8Array(Math.ceil((4+s.length)/I.chunk)*I.chunk);new DataView(c.buffer).setUint32(0,s.length),c.set(s,4);let i=c.length/I.chunk;if(i>65535)throw new m("INPUT","Input is too large for one pool (about 1.5 MB maximum).");let a=wo(Array.from({length:i},(h,u)=>c.subarray(u*I.chunk,(u+1)*I.chunk))),l=Math.ceil(i*(1+n.redundancy))+8,f=[],d=new Set,p=0;for(;f.length<l;){if(++p>l*400)throw new m("INPUT","Could not meet the synthesis constraints; loosen minGc/maxGc/maxRun.");let h=new DataView(k(4).buffer).getUint32(0);if(d.has(h))continue;d.add(h);let u=new Uint8Array(30),y=new DataView(u.buffer);y.setUint32(0,h),y.setUint16(4,i^h&65535);let b=yo(a,h),x=Uo(h);for(let E=0;E<b.length;E++)b[E]^=x[E];u.set(b,6);let A=Be(u,I.parity);for(let E=0;E<A.length;E++)A[E]^=Po[E];let T=I.forwardPrimer+Br(A)+H(I.reversePrimer);Dr(T,n)&&f.push(T)}let g=String(f.length).length,w=f.map((h,u)=>`gc_oligo_${String(u+1).padStart(g,"0")}`);return{oligos:f,fasta:f.map((h,u)=>`>${w[u]}
+${h}`).join(`
+`)+`
+`,csv:`Name,Sequence
+`+f.map((h,u)=>`${w[u]},${h}`).join(`
+`)+`
+`,stats:{mode:"pool",inputBytes:je(t,n.filename).data.length,envelopeBytes:s.length,chunks:i,oligos:f.length,oligoLength:$,totalBases:f.length*$,candidatesScreened:p,acceptance:f.length/p,bitsPerBase:s.length*8/(f.length*I.payloadBases),gcRange:[n.minGc,n.maxGc],maxRun:n.maxRun}}}function Co(t,e){let n=0;for(let o=0;o<t.length;o++)t[o]!==e[o]&&n++;return n}function un(t){let e=Hr(t);if(!e)return null;for(let[n,o]of[[Po,!0],[Rr,!1]]){let r=Uint8Array.from(e,(l,f)=>l^n[f]),s;try{s=me(r,I.parity)}catch{continue}let c=new DataView(s.data.buffer),i=c.getUint32(0),a=s.data.slice(6);if(o){let l=Uo(i);for(let f=0;f<a.length;f++)a[f]^=l[f]}return{seed:i,K:c.getUint16(4)^i&65535,data:a,corrected:s.corrected}}return null}function Qe(t){let e=H(I.reversePrimer);for(let n of[t,H(t)]){if(Math.abs(n.length-$)>1||Co(n.slice(0,20),I.forwardPrimer)>5&&Co(n.slice(-20),e)>5)continue;let o=n.slice(20,n.length-20);if(o.length===I.payloadBases){let r=un(o);if(r)return{...r,repaired:r.corrected?"substitution":null}}else if(o.length===I.payloadBases+1)for(let r=0;r<o.length;r++){let s=un(o.slice(0,r)+o.slice(r+1));if(s&&s.corrected<=1)return{...s,repaired:"insertion"}}else if(o.length===I.payloadBases-1)for(let r=0;r<=o.length;r++)for(let s of"ACGT"){let c=un(o.slice(0,r)+s+o.slice(r));if(c&&c.corrected<=1)return{...c,repaired:"deletion"}}}return null}function Mr(t){let e=Eo(t,I.forwardPrimer,I.reversePrimer),n=[];for(let o of To(e)){if(o.length<2)continue;let r=So(o,$);if(!r)continue;let s=r.ties.length<=10?r.ties:[],c=s.reduce((a,[,l])=>a*l.length,1),i=r.sequence.split("");for(let a=0;a<c;a++){let l=a;for(let[d,p]of s)i[d]=p[l%p.length],l=Math.floor(l/p.length);let f=Qe(i.join(""));if(f){n.push(f);break}}}return n}async function Io(t,e){let n=Array.isArray(t)?t.map(b=>b.toUpperCase()):X(t),o=new Map,r={reads:n.length,usable:0,rejected:0,repairedSubstitution:0,repairedInsertion:0,repairedDeletion:0},s=new Map,c=[],i=b=>{s.set(b.K,(s.get(b.K)||0)+1);let x=b.seed+":"+b.K,A=Array.from(b.data,E=>E.toString(16).padStart(2,"0")).join("");o.has(x)||o.set(x,new Map);let T=o.get(x);T.set(A,(T.get(A)||0)+1)};for(let b of n){let x=Qe(b);if(!x){r.rejected++,c.push(b);continue}r.usable++,x.repaired==="substitution"&&r.repairedSubstitution++,x.repaired==="insertion"&&r.repairedInsertion++,x.repaired==="deletion"&&r.repairedDeletion++,i(x)}r.recoveredByConsensus=0;for(let b of Mr(c))r.recoveredByConsensus++,i(b);if(!s.size)throw new m("CORRUPT","No usable reads. Are these reads from a Genome Cipher pool?");let a=[...s].sort((b,x)=>x[1]-b[1])[0][0],l=[];for(let[b,x]of o){let[A,T]=b.split(":").map(Number);if(T!==a)continue;let E=[...x].sort((C,L)=>L[1]-C[1])[0][0];l.push({seed:A,data:Uint8Array.from(E.match(/../g),C=>parseInt(C,16))})}r.uniqueOligos=l.length,r.chunks=a;let{chunks:f,solved:d}=bo(l,a,I.chunk);if(r.chunksRecovered=d,d<a)throw Object.assign(new m("CORRUPT",`Recovered ${d} of ${a} chunks from ${l.length} distinct oligos. More reads (coverage) are needed.`),{report:r});let p=U(...f),g=new DataView(p.buffer).getUint32(0);if(g+4>p.length)throw new m("CORRUPT","Recovered stream is malformed.");let w=p.slice(4,4+g),h=Pe(w),{aesKey:u}=await ft(h,xe(e));return{...await ht(h,u,w.slice(h.length)),mode:"pool",encryption:h.mode,report:r}}function Go(t){let e=X(t);return e.length<2?!1:e.filter(o=>Math.abs(o.length-$)<=3).length/e.length>.5}function Lo(t,e={}){let n={coverage:5,substitution:.005,insertion:5e-4,deletion:5e-4,dropout:.02,...e},o=Le(n.seed??Math.random()*2**32>>>0),r=()=>o()/4294967296,s=f=>{let d=Math.exp(-f),p=0,g=1;do p++,g*=r();while(g>d);return p-1},c=[],i=0,a=0;for(let f of t){if(r()<n.dropout){i++;continue}let d=s(n.coverage);d===0&&i++;for(let p=0;p<d;p++){let g="";for(let w of f){let h=r();if(h<n.deletion){a++;continue}h<n.deletion+n.insertion&&(g+="ACGT"[o()&3],a++),r()<n.substitution?(g+="ACGT".replace(w,"")[o()%3],a++):g+=w}c.push(r()<.5?g:H(g))}}for(let f=c.length-1;f>0;f--){let d=o()%(f+1);[c[f],c[d]]=[c[d],c[f]]}let l=c.map((f,d)=>`@read_${d+1}
+${f}
++
+${"I".repeat(f.length)}`).join(`
+`)+`
+`;return{reads:c,fastq:l,stats:{oligos:t.length,reads:c.length,oligosNeverRead:i,errorsIntroduced:a,config:n}}}var Ro=40,dn=[[1,0],[0,1],[-1,0],[0,-1]],_r=["#1f9d55","#2563eb","#d97706","#c026d3"],Or=["o","x","+","*"];async function Fr(t){let e=await ke(t),n=await F(U(O("genome-cipher/v2/glyph/0"),e.xPublic,e.edPublic)),o=await F(U(O("genome-cipher/v2/glyph/1"),e.xPublic,e.edPublic)),r=U(n,o),s=0;return()=>{let c=r[s>>3]>>6-(s&7)&3;return s+=2,c}}async function bt(t){let e=await Fr(t),n=[{x:0,y:0,color:e()}],o=new Set(["0,0"]),r=0;for(let s=1;s<Ro;s++){let c=e(),i=c===0?0:c===1?1:c===2?3:s%2?1:3,a=e(),l=[i,...[0,1,3,2].filter(u=>u!==i)].map(u=>(r+u)%4),f=n[n.length-1],d=l.map(u=>({d:u,x:f.x+dn[u][0],y:f.y+dn[u][1]})).filter(u=>!o.has(`${u.x},${u.y}`)),p=Ro-s,g=u=>{let y=new Set(o);y.add(`${u.x},${u.y}`);let b=[u],x=0;for(;b.length&&x<p;){let A=b.shift();for(let[T,E]of dn){let C=`${A.x+T},${A.y+E}`;y.has(C)||(y.add(C),b.push({x:A.x+T,y:A.y+E}),x++)}}return x},w=d.map(u=>({c:u,r:g(u)})),h=(w.find(u=>u.r>=p-1)||w.sort((u,y)=>y.r-u.r)[0])?.c;if(!h)break;r=h.d,o.add(`${h.x},${h.y}`),n.push({x:h.x,y:h.y,color:a})}return n}async function Bo(t,{size:e=160,background:n="transparent",stroke:o="#64748b"}={}){let r=await bt(t),s=r.map(y=>y.x),c=r.map(y=>y.y),i=Math.min(...s),a=Math.min(...c),l=Math.max(Math.max(...s)-i,Math.max(...c)-a,4),f=1,d=e/(l+2*f),p=y=>[(y.x-i+f+(l-(Math.max(...s)-i))/2)*d,(y.y-a+f+(l-(Math.max(...c)-a))/2)*d],g=r.map(p),w=d*.32,h=g.map(([y,b])=>`${y.toFixed(1)},${b.toFixed(1)}`).join(" "),u=r.map((y,b)=>{let[x,A]=g[b],T=b===0?` stroke="${o}" stroke-width="${(w/2).toFixed(1)}"`:"";return`<circle cx="${x.toFixed(1)}" cy="${A.toFixed(1)}" r="${(b===0?w*1.35:w).toFixed(1)}" fill="${_r[y.color]}"${T}/>`}).join("");return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${e} ${e}" width="${e}" height="${e}" role="img" aria-label="Key fingerprint glyph"><rect width="${e}" height="${e}" rx="${(e/10).toFixed(0)}" fill="${n}"/><polyline points="${h}" fill="none" stroke="${o}" stroke-width="${(w/2.2).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/>`+u+"</svg>"}async function No(t){let e=await bt(t),n=e.map(f=>f.x),o=e.map(f=>f.y),r=Math.min(...n),s=Math.min(...o),c=Math.max(...n)-r+1,i=Math.max(...o)-s+1,a=Array.from({length:i},()=>Array(c).fill(" "));e.forEach((f,d)=>{a[f.y-s][f.x-r]=d===0?"S":d===e.length-1?"E":Or[f.color]});let l="+"+"-".repeat(c*2+1)+"+";return[l,...a.map(f=>"| "+f.join(" ")+" |"),l].join(`
+`)}async function vr(t,e){return At(Array.isArray(t)?t.join(`
+`):t,{...xe(e),mode:"pool"})}var Kr=2,$r=Jt;function qr(t,e){if(t&&typeof t=="object")return{...t,...e};let n={...e};return typeof t=="string"&&t&&(n.passphrase=t),n}async function Ho(t,e,n={}){let o=qr(e,n),r=o.mode||"gene",s;if(o.quorum){if(o.recipients?.length||o.passphrase)throw new m("INPUT","Use a quorum, recipients or a passphrase, not more than one.");if(r==="glow")throw new m("INPUT","Glow mode supports passphrases only.");let i=await ut(o.quorum.threshold,o.quorum.shares);o.quorum=i.quorum,s=i.shares}let c=i=>s?{...i,shares:s}:i;if(r==="gene")return c(await to(t,o));if(r==="pool"){let i=await yt(t,o);return c({...i,sequence:o.format==="csv"?i.csv:i.fasta})}if(r==="glow"){if(o.expires)throw new m("INPUT","Glow mode cannot carry an expiry date (it does not fit in one protein).");if(o.recipients?.length)throw new m("INPUT","Glow mode supports passphrases only (public keys do not fit in one protein).");if(o.signWith)throw new m("INPUT","Glow mode cannot carry a signature (it does not fit in one protein).");let i={protein:o.protein,kdf:o.kdf,scryptLogN:o.scryptLogN,iterations:o.iterations};for(let l of Object.keys(i))i[l]===void 0&&delete i[l];let a=await gt(t,o.passphrase,i);return{...a,raw:a.sequence}}throw new m("INPUT",`Unknown mode "${r}". Use gene, glow or pool.`)}async function Vr(t,e,n={}){if(n?.quorum||e?.quorum)throw new m("INPUT","Quorum encoding returns shares too: use encodeDetailed() and keep result.shares.");return(await Ho(t,e,n)).sequence}function pn(t){try{if(Go(t))return"pool";let e=X(t);if(e.length>1&&e.some(o=>Qe(o)))return"pool";let n=D(t);if(oo(n))return"gene";if(/^ATG/i.test(n)&&n.length%3===0&&n.length>=120)return"glow"}catch{return null}return null}async function At(t,e){let n={...xe(e)},o=await jr(t,n);if(n.quorumReport&&(o.quorum=n.quorumReport),o.expired&&!n.allowExpired)throw Object.assign(new m("EXPIRED",`This message expired on ${o.expiresAt}. Pass allowExpired to read it anyway.`),{expiresAt:o.expiresAt});return o}async function jr(t,e){let n=e.mode||pn(t);if(n==="pool")return Io(t,e);if(n==="gene")return ro(t,e);if(n==="glow"){let o={kdf:e.kdf,scryptLogN:e.scryptLogN,iterations:e.iterations};for(let r of Object.keys(o))o[r]===void 0&&delete o[r];return wt(t,e.passphrase,o)}throw new m("FORMAT","This does not look like Genome Cipher output (gene, glowing gene or oligo pool).")}async function Yr(t,e){let n=await At(t,e);return n.text??new TextDecoder().decode(n.bytes)}async function Wr(t,e){return(await At(t,e)).bytes}function Xr(t){let e=pn(t);if(e==="pool"){let r=X(t);return{mode:e,records:r.length,oligoLength:$,decodableAlone:r.filter(s=>Qe(s)).length}}let n=D(t),o={mode:e,bases:n.length,gcContent:N(n),watermark:ge(n)};if(e==="gene"&&(Object.assign(o,so(n)),o.encryption==="quorum"&&(delete o.kdf,delete o.iterations)),e==="glow"){let r=mt(n),s=Object.values(Ie).find(c=>c.sequence===r);Object.assign(o,xt(r),{protein:s?s.name:"unrecognised protein",proteinSequence:r,aminoAcids:r.length})}return o}return vo(Qr);})();
+/*! Bundled license information:
+
+@noble/hashes/esm/utils.js:
+  (*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) *)
+*/
+</script>
+<script>
+(() => {
+  const G = window.GenomeCipher;
+  const $ = (id) => document.getElementById(id);
+
+  // ---------------------------------------------------------- background worker
+  // Key stretching takes about a second; doing it in a worker keeps the page responsive.
+  const call = (() => {
+    let worker = null;
+    try {
+      const lib = document.getElementById('gc-lib').textContent;
+      const handler = `self.onmessage = async (e) => {
+        const { id, fn, args } = e.data;
+        try { postMessage({ id, ok: true, value: await GenomeCipher[fn](...args) }); }
+        catch (err) { postMessage({ id, ok: false, message: err.message, code: err.code }); }
+      };`;
+      worker = new Worker(URL.createObjectURL(new Blob([lib, '\n', handler], { type: 'text/javascript' })));
+    } catch {
+      worker = null;
+    }
+    const pending = new Map();
+    let next = 0;
+    if (worker) {
+      worker.onmessage = (e) => {
+        const p = pending.get(e.data.id);
+        pending.delete(e.data.id);
+        if (e.data.ok) p.resolve(e.data.value);
+        else p.reject(Object.assign(new Error(e.data.message), { code: e.data.code }));
+      };
+      worker.onerror = () => {
+        worker = null;
+      };
+    }
+    return (fn, ...args) =>
+      worker
+        ? new Promise((resolve, reject) => {
+            const id = next++;
+            pending.set(id, { resolve, reject });
+            worker.postMessage({ id, fn, args });
+          })
+        : G[fn](...args);
+  })();
+
+  let me = null; // { secret, publicKey, fingerprint } — this tab only
+  const state = { mode: 'encode', encFile: null, raw: '', output: '', segments: [], stats: null, view: 'regions', mutated: null, decodedFile: null };
+  const MAX_RENDER = 6000;
+
+  // ---------------------------------------------------------- utilities
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const clean = (t) => t.split(/\r?\n/).filter((l) => !/^\s*[>;]/.test(l)).join('').replace(/[\s\d]+/g, '');
+  const fmt = (n) => n.toLocaleString();
+  function setStatus(el, msg, kind) { el.textContent = msg; el.className = 'status' + (kind ? ' ' + kind : ''); }
+  function download(name, data, type) {
+    const url = URL.createObjectURL(new Blob([data], { type }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------------------------------------------------------- passphrase
+  function strength() {
+    const p = $('key').value;
+    let pool = 0;
+    if (/[a-z]/.test(p)) pool += 26; if (/[A-Z]/.test(p)) pool += 26; if (/\d/.test(p)) pool += 10; if (/[^a-zA-Z\d]/.test(p)) pool += 33;
+    const bits = Math.round(p.length * Math.log2(Math.max(pool, 1)));
+    const word = bits < 50 ? 'weak' : bits < 80 ? 'fair' : 'strong';
+    $('strength').innerHTML = p ? `Roughly <b>${bits} bits</b> · ${word}${bits < 50 ? ' (use a longer phrase)' : ''}` : '';
+  }
+  $('key').addEventListener('input', strength);
+  $('showKey').addEventListener('click', (e) => {
+    const show = $('key').type === 'password';
+    $('key').type = show ? 'text' : 'password';
+    e.target.textContent = show ? 'Hide' : 'Show';
+    e.target.setAttribute('aria-pressed', String(show));
+  });
+  strength();
+
+  // ---------------------------------------------------------- mode tabs
+  function setMode(mode) {
+    state.mode = mode;
+    $('tabEnc').setAttribute('aria-selected', String(mode === 'encode'));
+    $('tabDec').setAttribute('aria-selected', String(mode === 'decode'));
+    $('encPane').hidden = mode !== 'encode';
+    $('decPane').hidden = mode !== 'decode';
+    $('go').textContent = mode === 'encode' ? 'Encode' : 'Decode';
+    setStatus($('status'), '');
+  }
+  $('tabEnc').addEventListener('click', () => setMode('encode'));
+  $('tabDec').addEventListener('click', () => setMode('decode'));
+
+  // ---------------------------------------------------------- files
+  $('encFile').addEventListener('change', (e) => {
+    state.encFile = e.target.files[0] || null;
+    $('encDrop').classList.toggle('has', !!state.encFile);
+    $('encFileLabel').textContent = state.encFile ? `${state.encFile.name} · ${fmt(state.encFile.size)} bytes (clear to use the message)` : 'Or choose a file to encode';
+  });
+  $('encDrop').addEventListener('click', (e) => {
+    if (state.encFile && e.target.id !== 'encFile') { e.preventDefault(); $('encFile').value = ''; $('encFile').dispatchEvent(new Event('change')); }
+  });
+  $('decFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $('seqIn').value = await f.text();
+    $('decFileLabel').textContent = `Loaded ${f.name}`;
+    $('decDrop').classList.add('has');
+  });
+  for (const id of ['encDrop', 'decDrop']) {
+    $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(id).querySelector('input').click(); } });
+  }
+
+  // ---------------------------------------------------------- rendering
+  function renderSequence(highlight) {
+    const box = $('seqbox');
+    const raw = state.mutated ? state.mutated.sequence : state.raw;
+    if (!raw) { box.innerHTML = '<span class="empty">Your encoded gene appears here.</span>'; return; }
+    const limit = Math.min(raw.length, MAX_RENDER);
+    const hits = new Set(highlight || []);
+    let html = '';
+    if (state.view === 'bases') {
+      for (let i = 0; i < limit; i++) {
+        const b = raw[i];
+        html += hits.has(i) ? `<span class="mut">${b}</span>` : `<span class="${b.toUpperCase()}">${b}</span>`;
+      }
+    } else {
+      for (const s of state.segments) {
+        if (s.start >= limit) break;
+        let chunk = '';
+        for (let i = s.start; i < Math.min(s.end, limit); i++) chunk += hits.has(i) ? `<span class="mut">${raw[i]}</span>` : raw[i];
+        html += `<span class="r-${s.type}">${chunk}</span>`;
+      }
+    }
+    if (raw.length > limit) html += `<span class="more"> … ${fmt(raw.length - limit)} more bases (download to see all)</span>`;
+    box.innerHTML = html;
+  }
+
+  function gaussianTrace(seq) {
+    const svg = $('trace');
+    const n = Math.min(60, seq.length);
+    const W = 1000, H = 130, base = 104, step = W / n;
+    const colors = { A: css('--base-a'), C: css('--base-c'), G: css('--base-g'), T: css('--base-t') };
+    let paths = '';
+    const calls = [];
+    // deterministic pseudo-random peak heights from the bases themselves
+    let h = 7;
+    const height = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return 0.55 + (h % 1000) / 2300; };
+    const peaks = [];
+    for (let i = 0; i < n; i++) peaks.push({ b: seq[i].toUpperCase(), x: step * (i + 0.5), a: height() });
+    for (const b of 'ACGT') {
+      let d = '';
+      for (let x = 0; x <= W; x += 4) {
+        let y = 0;
+        for (const p of peaks) {
+          const dx = x - p.x;
+          if (Math.abs(dx) > step * 2) continue;
+          y += (p.b === b ? p.a : 0.04) * Math.exp(-(dx * dx) / (2 * (step * 0.28) ** 2));
+        }
+        d += (x === 0 ? 'M' : 'L') + x + ' ' + (base - y * 86).toFixed(1);
+      }
+      paths += `<path d="${d}" stroke="${colors[b]}" pathLength="1"/>`;
+    }
+    for (const p of peaks) calls.push(`<text x="${p.x.toFixed(1)}" y="124" fill="${colors[p.b]}">${p.b}</text>`);
+    svg.classList.remove('draw');
+    svg.innerHTML = `<g>${paths}</g><g class="calls">${calls.join('')}</g>`;
+    void svg.getBoundingClientRect();
+    svg.classList.add('draw');
+  }
+
+  function renderPlasmid() {
+    const svg = $('plasmid');
+    const total = state.raw.length;
+    if (!total) { svg.innerHTML = ''; return; }
+    const cx = 160, cy = 160, r = 118;
+    const colorOf = { leader: css('--flank'), trailer: css('--flank'), header: css('--header'), exon: css('--exon'), intron: css('--intron') };
+    const widthOf = { leader: 16, trailer: 16, header: 16, exon: 18, intron: 8 };
+    const pt = (frac, rad) => { const a = frac * 2 * Math.PI - Math.PI / 2; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; };
+    let arcs = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${css('--line')}" stroke-width="2"/>`;
+    for (const s of state.segments) {
+      const a0 = s.start / total, a1 = Math.max(s.end / total - 0.0015, a0 + 0.001);
+      const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+      const large = a1 - a0 > 0.5 ? 1 : 0;
+      arcs += `<path d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${colorOf[s.type]}" stroke-width="${widthOf[s.type]}"><title>${s.type} · ${fmt(s.end - s.start)} bp</title></path>`;
+    }
+    for (let k = 0; k < 4; k++) {
+      const [x, y] = pt(k / 4, r - 26);
+      arcs += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="10" text-anchor="middle" fill-opacity="0.6">${fmt(Math.round((k / 4) * total))}</text>`;
+    }
+    const st = state.stats;
+    arcs += `<text x="${cx}" y="${cy - 6}" font-size="22" font-weight="600" text-anchor="middle">${fmt(total)} bp</text>`;
+    if (st) arcs += `<text x="${cx}" y="${cy + 16}" font-size="11" text-anchor="middle" fill-opacity="0.7">${st.exons} exons · ${st.introns} introns</text>`;
+    svg.innerHTML = arcs;
+    $('saveMap').disabled = false;
+  }
+
+  function renderPipeline() {
+    const st = state.stats;
+    const box = $('pipeline');
+    if (!st) { box.innerHTML = ''; return; }
+    const stages = [
+      [st.inputBytes, 'bytes', 'Your input'],
+      [st.ciphertextBytes, 'bytes', 'Encrypted + tag'],
+      [st.eccBytes, 'bytes', 'With repair parity'],
+      [st.codingCodons, 'codons', 'Exon codons'],
+      [st.bases, 'bases', 'Finished gene'],
+    ];
+    box.innerHTML = stages.map(([n, u, w]) => `<div class="stage"><div class="n">${fmt(n)}</div><div class="u">${u}</div><div class="what">${w}</div></div>`).join('');
+  }
+
+  function showResult() {
+    $('plainOut').hidden = true;
+    $('seqbox').hidden = false;
+    $('legend').hidden = false;
+    $('readTitle').textContent = 'Sequence';
+    renderSequence();
+    gaussianTrace(state.raw);
+    $('traceLabel').textContent = `Chromatogram · first 60 of ${fmt(state.raw.length)} bases`;
+    renderPlasmid();
+    renderPipeline();
+    for (const id of ['copy', 'download', 'toDecode', 'mutate']) $(id).disabled = false;
+    $('repair').disabled = true;
+    $('mutCounts').hidden = true;
+    setStatus($('labStatus'), '');
+  }
+
+  document.querySelectorAll('.seg-toggle button').forEach((b) => b.addEventListener('click', () => {
+    state.view = b.dataset.view;
+    document.querySelectorAll('.seg-toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderSequence(state.mutated ? state.mutated.positions : null);
+  }));
+
+  // ---------------------------------------------------------- encode / decode
+  async function run() {
+    const key = $('key').value;
+    const btn = $('go');
+    btn.disabled = true;
+    setStatus($('status'), state.mode === 'encode' ? 'Stretching key and encoding' : 'Stretching key and decoding');
+    $('status').classList.add('busy');
+    $('sharesBox').hidden = true;
+    $('signerBox').hidden = true;
+    const t0 = performance.now();
+    try {
+      if (state.mode === 'encode') {
+        const opts = {
+          ecc: Number($('ecc').value),
+          scryptLogN: Number($('iters').value),
+          pad: Number($('pad').value),
+          watermark: $('wm').value.trim(),
+          format: $('fasta').checked ? 'fasta' : 'raw',
+        };
+        let lockKey = key;
+        const access = $('access').value;
+        if (access === 'keys') {
+          opts.recipients = $('recips').value.split(/\s+/).filter(Boolean);
+          if (!opts.recipients.length) throw new Error('Add at least one public key, one per line.');
+          lockKey = null;
+        } else if (access !== 'pass') {
+          const [k, n] = access.split('of').map(Number);
+          opts.quorum = { threshold: k, shares: n };
+          lockKey = null;
+        }
+        if ($('expires').value) opts.expires = $('expires').value;
+        if ($('sign').checked) {
+          if (!me) throw new Error('Create a key in the Keys panel first, or untick "Sign with my key".');
+          opts.signWith = me.secret;
+        }
+        let input = $('plain').value;
+        if (state.encFile) {
+          input = new Uint8Array(await state.encFile.arrayBuffer());
+          opts.filename = state.encFile.name;
+        }
+        const r = await call('encodeDetailed', input, lockKey, opts);
+        Object.assign(state, { raw: r.raw, output: r.sequence, segments: r.segments, stats: r.stats, mutated: null, decodedFile: null });
+        showResult();
+        let done = `Encoded ${fmt(r.stats.inputBytes)} bytes into ${fmt(r.stats.bases)} bases in ${Math.round(performance.now() - t0)} ms.`;
+        if (opts.recipients) done += ` Only the ${opts.recipients.length} key holder${opts.recipients.length === 1 ? '' : 's'} can open it.`;
+        if (opts.expires) done += ' It carries an expiry date.';
+        setStatus($('status'), done, 'ok');
+        if (r.shares) showShares(r.shares, opts.quorum.threshold);
+      } else {
+        const text = $('seqIn').value;
+        const d = await call('decodeDetailed', text, decodeKey(key));
+        const raw = clean(text);
+        Object.assign(state, { raw, output: text, segments: d.segments, stats: null, mutated: null, decodedFile: d.kind === 'text' ? null : d });
+        showResult();
+        $('pipeline').innerHTML = '';
+        $('readTitle').textContent = 'Decoded';
+        const out = $('plainOut');
+        out.hidden = false;
+        if (d.kind === 'text') out.textContent = d.text;
+        else out.textContent = `${d.filename || 'Binary data'} · ${fmt(d.bytes.length)} bytes. Use Download to save it.`;
+        const fixed = d.corrected.header + d.corrected.body;
+        let msg = `Decoded and verified.${fixed ? ` Repaired ${fixed} damaged byte${fixed === 1 ? '' : 's'}.` : ''}`;
+        if (d.watermark) msg += ` Watermark: “${d.watermark}”.`;
+        if (d.quorum) {
+          msg += ` Opened with shares ${d.quorum.sharesUsed.join(', ')}.`;
+          if (d.quorum.badShares.length) msg += ` Share ${d.quorum.badShares.join(', ')} did not match and was ignored.`;
+        }
+        if (d.expiresAt) msg += ` Expires ${new Date(d.expiresAt).toLocaleString()}.`;
+        setStatus($('status'), msg, 'ok');
+        if (d.signature) showSigner(d.signature);
+      }
+    } catch (e) {
+      setStatus($('status'), e.message, 'bad');
+    } finally {
+      $('status').classList.remove('busy');
+      btn.disabled = false;
+    }
+  }
+
+  /** Shares or a secret key pasted in the decoder take the place of the passphrase. */
+  function decodeKey(passphrase) {
+    const material = $('keyMaterial').value.trim();
+    if (material.includes('GC-SECRET-1-')) return { identity: material };
+    if (material.startsWith('gcshare1')) return { shares: material.split(/\s+/).filter(Boolean) };
+    if (!material && me) return { passphrase, identity: me.secret };
+    return passphrase;
+  }
+
+  function showShares(shares, k) {
+    $('sharesLede').textContent = `Any ${k} of these ${shares.length} shares open the message; fewer reveal nothing. Give one to each person, privately.`;
+    $('sharesList').innerHTML = shares.map((s) => `<li>${esc(s)}</li>`).join('');
+    $('sharesBox').hidden = false;
+    $('copyShares').onclick = async () => {
+      try { await navigator.clipboard.writeText(shares.join('\n')); setStatus($('status'), 'Shares copied.', 'ok'); }
+      catch { setStatus($('status'), 'Copy was blocked by the browser. Use Download instead.', 'bad'); }
+    };
+    $('saveShares').onclick = () => shares.forEach((s, i) => download(`share-${i + 1}-of-${shares.length}.txt`, s + '\n', 'text/plain'));
+  }
+
+  async function showSigner(sig) {
+    const svg = await G.fingerprintGlyph(sig.publicKey, { size: 64 });
+    const mine = me && me.publicKey === sig.publicKey;
+    $('signerBox').innerHTML = `${svg}<div class="who"><strong>${sig.valid ? 'Signed' : 'Signature INVALID'}</strong>${mine ? ' by you' : ''}<br><span class="fp">${esc(sig.fingerprint)}</span><br><span class="hint">${sig.legacy ? 'Older signature format: the key shown is not fully covered. Compare fingerprints carefully.' : "Compare this picture with the sender's."}</span></div>`;
+    $('signerBox').hidden = false;
+  }
+
+  // ---------------------------------------------------------- keys panel
+  $('access').addEventListener('change', () => {
+    $('recipBox').hidden = $('access').value !== 'keys';
+    $('key').disabled = $('access').value !== 'pass' && state.mode === 'encode';
+  });
+  $('genKey').addEventListener('click', async () => {
+    me = await G.generateIdentity();
+    $('myGlyph').innerHTML = await G.fingerprintGlyph(me.publicKey, { size: 120 });
+    $('myFp').textContent = me.fingerprint;
+    $('myPub').textContent = me.publicKey;
+    $('myKey').hidden = false;
+    $('genKey').textContent = 'Create a new key';
+    $('signHint').textContent = `(${me.fingerprint.slice(0, 13)}…)`;
+    $('sign').checked = true;
+  });
+  $('copyPub').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(me.publicKey); } catch { /* the key is visible to copy by hand */ }
+  });
+  $('saveSecret').addEventListener('click', () =>
+    download('genome-cipher.key', `# Genome Cipher secret key. Keep this private.\n# public: ${me.publicKey}\n${me.secret}\n`, 'text/plain'));
+  $('checkPub').addEventListener('input', async () => {
+    const v = $('checkPub').value.trim();
+    if (!v) { $('checkCard').hidden = true; setStatus($('checkStatus'), ''); return; }
+    try {
+      const k = await G.parsePublicKey(v);
+      $('checkGlyph').innerHTML = await G.fingerprintGlyph(v, { size: 120 });
+      $('checkFp').textContent = await fingerprintOf(k);
+      $('checkCard').hidden = false;
+      setStatus($('checkStatus'), me && me.publicKey === v ? 'This is your own key.' : 'Valid key. Compare the picture with its owner.', 'ok');
+    } catch (e) {
+      $('checkCard').hidden = true;
+      setStatus($('checkStatus'), e.message, 'bad');
+    }
+  });
+  async function fingerprintOf(k) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...k.xPublic, ...k.edPublic])));
+    let s = '';
+    for (let i = 0; i < 6; i++) for (let sh = 6; sh >= 0; sh -= 2) s += 'ACGT'[(h[i] >> sh) & 3];
+    return s.match(/.{6}/g).join('-');
+  }
+  $('go').addEventListener('click', run);
+
+  // ---------------------------------------------------------- readout actions
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(state.output); setStatus($('status'), 'Copied to clipboard.', 'ok'); }
+    catch { setStatus($('status'), 'Copy was blocked by the browser. Use Download instead.', 'bad'); }
+  });
+  $('download').addEventListener('click', () => {
+    if (state.decodedFile) {
+      download(state.decodedFile.filename || 'decoded.bin', state.decodedFile.bytes, 'application/octet-stream');
+    } else if (state.mode === 'decode' && !$('plainOut').hidden) {
+      download('decoded.txt', $('plainOut').textContent, 'text/plain');
+    } else {
+      const fasta = state.output.startsWith('>');
+      download(fasta ? 'sequence.fasta' : 'sequence.dna', state.output, 'text/plain');
+    }
+  });
+  $('toDecode').addEventListener('click', () => {
+    $('seqIn').value = state.mutated ? state.mutated.sequence : state.output;
+    setMode('decode');
+    $('seqIn').focus();
+  });
+  $('saveMap').addEventListener('click', () => {
+    const svg = $('plasmid').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    download('gene-map.svg', svg, 'image/svg+xml');
+  });
+
+  // ---------------------------------------------------------- mutation lab
+  $('mutN').addEventListener('input', () => { $('mutNVal').textContent = $('mutN').value; });
+  $('mutate').addEventListener('click', () => {
+    const m = G.mutate(state.raw, { count: Number($('mutN').value) });
+    state.mutated = m;
+    const segAt = (p) => state.segments.find((s) => p >= s.start && p < s.end);
+    let non = 0, sil = 0, mis = 0;
+    const coding = (s) => s && (s.type === 'exon' || s.type === 'header');
+    for (const p of m.positions) {
+      const s = segAt(p);
+      if (!coding(s)) { non++; continue; }
+      const off = s.start + Math.floor((p - s.start) / 3) * 3;
+      const before = G.CODON_TO_AA.get(state.raw.slice(off, off + 3).toUpperCase());
+      const after = G.CODON_TO_AA.get(m.sequence.slice(off, off + 3).toUpperCase());
+      if (before === after) sil++; else mis++;
+    }
+    $('cNon').textContent = non; $('cSil').textContent = sil; $('cMis').textContent = mis;
+    $('mutCounts').hidden = false;
+    $('repair').disabled = false;
+    renderSequence(m.positions);
+    setStatus($('labStatus'), `Added ${m.positions.length} mutations. They're highlighted in the sequence.`);
+  });
+  $('repair').addEventListener('click', async () => {
+    setStatus($('labStatus'), 'Decoding the damaged copy…');
+    $('repair').disabled = true;
+    try {
+      const d = await call('decodeDetailed', state.mutated.sequence, decodeKey($('key').value));
+      const fixed = d.corrected.header + d.corrected.body;
+      const what = d.kind === 'text' ? `“${d.text.length > 80 ? d.text.slice(0, 80) + '…' : d.text}”` : `${d.filename || 'the file'} (${fmt(d.bytes.length)} bytes)`;
+      setStatus($('labStatus'), `Recovered ${what}. Repaired ${fixed} damaged byte${fixed === 1 ? '' : 's'}.`, 'ok');
+    } catch (e) {
+      setStatus($('labStatus'), `Too much damage: ${e.message} Try fewer mutations or stronger error correction.`, 'bad');
+    } finally {
+      $('repair').disabled = false;
+    }
+  });
+
+  // first paint: encode the sample so the page is never empty
+  run();
+})();
+</script>
+</body>
+</html>

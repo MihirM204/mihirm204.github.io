@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Genome Cipher: encryption that lives in DNA · Mihir Mahale</title>
+<meta name="description" content="Genome Cipher encrypts text or files with AES-256-GCM, then writes the result as DNA: a realistic gene, a message hidden in a real protein, or a fountain-coded storage pool. Try it in your browser.">
+<meta name="author" content="Mihir Mahale">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://mihirmahale.com/projects/genome-cipher/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mihir Mahale">
+<meta property="og:title" content="Genome Cipher: encryption that lives in DNA · Mihir Mahale">
+<meta property="og:description" content="Genome Cipher encrypts text or files with AES-256-GCM, then writes the result as DNA: a realistic gene, a message hidden in a real protein, or a fountain-coded storage pool. Try it in your browser.">
+<meta property="og:url" content="https://mihirmahale.com/projects/genome-cipher/">
+<meta property="og:image" content="https://mihirmahale.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Genome Cipher: encryption that lives in DNA · Mihir Mahale">
+<meta name="twitter:description" content="Genome Cipher encrypts text or files with AES-256-GCM, then writes the result as DNA: a realistic gene, a message hidden in a real protein, or a fountain-coded storage pool. Try it in your browser.">
+<meta name="twitter:image" content="https://mihirmahale.com/og-image.png">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Person","name":"Mihir Mahale","url":"https://mihirmahale.com/","image":"https://mihirmahale.com/og-image.png","email":"mailto:mihirm.official@gmail.com","description":"Computer science student with a minor in philosophy at Syracuse University, writing about trustworthy AI, ethics and design.","affiliation":{"@type":"CollegeOrUniversity","name":"Syracuse University"},"homeLocation":{"@type":"Place","name":"Mumbai, India"},"knowsLanguage":["English","Hindi","Marathi"],"knowsAbout":["Computer Science","Artificial Intelligence","Machine Learning","Natural Language Processing","Human-Computer Interaction","Accessibility","Technology Ethics","Philosophy","Cryptography"],"sameAs":["https://www.linkedin.com/in/mihir-mahale","https://github.com/mihirm204"]},{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Genome Cipher","description":"Genome Cipher encrypts text or files with AES-256-GCM, then writes the result as DNA: a realistic gene, a message hidden in a real protein, or a fountain-coded storage pool. Try it in your browser.","url":"https://mihirmahale.com/projects/genome-cipher/","codeRepository":"https://github.com/MihirM204/genome-cipher","programmingLanguage":["JavaScript","Python"],"version":"2.2.1","license":"https://opensource.org/licenses/MIT","dateModified":"2026-12-09","author":{"@type":"Person","name":"Mihir Mahale","url":"https://mihirmahale.com/"}}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Apple product-page rhythm. Alternating full-bleed bands (white / system gray), one centred
+   readable column (980px), big tight headlines, rounded tiles only where an object needs to stand apart.
+   Glass is reserved for the floating nav. */
+:root{
+  --bg:#ffffff;
+  --bg-2:#f5f5f7;
+  --tile:#ffffff;
+  --label:#1d1d1f;
+  --label-2:#6e6e73;
+  --label-3:#86868b;
+  --sep:rgb(0 0 0 / .10);
+  --accent:#0071e3;
+  --accent-ink:#ffffff;
+  --success:#1f8f3a;
+  --danger:#d70015;
+  --glass:rgb(255 255 255 / .72);
+  --glass-edge:rgb(0 0 0 / .08);
+  --scrim:rgb(0 0 0 / .32);
+  /* the four bases, used by the sunflower and the cipher */
+  --base-a:#0071e3;
+  --base-c:#5e5ce6;
+  --base-g:#30b0c7;
+  --base-t:#ff9f0a;
+
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Helvetica Neue",system-ui,sans-serif;
+  --font-serif:ui-serif,"New York","Newsreader",Georgia,serif;
+  --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+
+  --r-s:8px; --r-m:12px; --r-l:20px; --r-xl:28px;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --col:980px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --bg-2:#101012; --tile:#1c1c1e;
+    --label:#f5f5f7; --label-2:#a1a1a6; --label-3:#86868b;
+    --sep:rgb(255 255 255 / .14);
+    --accent:#2997ff; --accent-ink:#ffffff;
+    --success:#30d158; --danger:#ff453a;
+    --glass:rgb(22 22 23 / .72); --glass-edge:rgb(255 255 255 / .10);
+    --scrim:rgb(0 0 0 / .6);
+    --base-a:#2997ff; --base-c:#7d7aff; --base-g:#40c8e0; --base-t:#ffb340;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --bg-2:#101012; --tile:#1c1c1e;
+  --label:#f5f5f7; --label-2:#a1a1a6; --label-3:#86868b;
+  --sep:rgb(255 255 255 / .14);
+  --accent:#2997ff; --accent-ink:#ffffff;
+  --success:#30d158; --danger:#ff453a;
+  --glass:rgb(22 22 23 / .72); --glass-edge:rgb(255 255 255 / .10);
+  --scrim:rgb(0 0 0 / .6);
+  --base-a:#2997ff; --base-c:#7d7aff; --base-g:#40c8e0; --base-t:#ffb340;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--label);
+  font-family:var(--font-sans);font-size:17px;line-height:1.47;letter-spacing:-.022em;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
+p{margin:0}
+
+.wrap{max-width:var(--col);margin-inline:auto;padding-inline:22px}
+.band{padding-block:clamp(72px,11vw,128px)}
+.band.alt{background:var(--bg-2)}
+.eyebrow{font-size:17px;font-weight:600;color:var(--label-2);letter-spacing:-.01em;margin-bottom:10px}
+.h-section{font-size:clamp(36px,5.6vw,56px);line-height:1.07;letter-spacing:-.028em}
+.lede{font-size:clamp(19px,2.1vw,21px);line-height:1.38;color:var(--label-2);max-width:40ch;margin-top:18px;letter-spacing:-.016em}
+.section-head{margin-bottom:clamp(40px,6vw,64px)}
+.more{display:inline-flex;align-items:center;gap:4px;font-size:17px;min-height:44px}
+.more::after{content:"›";font-size:1.15em;line-height:1;transform:translateY(-1px)}
+
+/* ---------- Glass nav (navigation layer only) ---------- */
+.nav{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  background:var(--glass);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--glass-edge);
+}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:52px}
+.nav .brand{font-weight:600;font-size:17px;color:var(--label);white-space:nowrap}
+.nav .brand:hover{text-decoration:none}
+.nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav ul::-webkit-scrollbar{display:none}
+.nav li a{display:flex;align-items:center;min-height:44px;padding-inline:10px;font-size:13px;color:var(--label);opacity:.8;white-space:nowrap;letter-spacing:-.01em}
+.nav li a:hover{opacity:1;text-decoration:none}
+.nav li a[aria-current="true"]{opacity:1;font-weight:600}
+@media (prefers-reduced-transparency: reduce){.nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* ---------- Hero ---------- */
+.hero{padding-block:clamp(56px,9vw,104px) clamp(32px,5vw,56px);text-align:center;overflow:hidden}
+.hero .eyebrow{font-size:clamp(15px,1.6vw,19px);margin-bottom:14px}
+.hero h1{font-size:clamp(56px,11vw,128px);line-height:1;letter-spacing:-.045em;font-weight:700}
+.hero .tag{
+  font-size:clamp(26px,4.2vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:600;margin-top:14px;
+  background:linear-gradient(90deg,var(--base-a),var(--base-c) 55%,var(--base-g));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .intro{font-size:clamp(17px,1.9vw,21px);color:var(--label-2);max-width:36em;margin:22px auto 0;line-height:1.42}
+.cta{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;align-items:center;margin-top:30px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:980px;
+  background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:500;border:0;cursor:pointer;font-family:inherit;letter-spacing:-.01em;
+  transition:transform .2s var(--ease),filter .2s var(--ease)
+}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sunflower{display:block;margin:clamp(36px,5vw,56px) auto 0;width:min(440px,82vw);aspect-ratio:1;max-width:100%}
+.hero .caption{font-size:13px;color:var(--label-3);margin-top:8px}
+
+/* ---------- Story ---------- */
+.story p{font-size:clamp(28px,4.4vw,48px);line-height:1.14;letter-spacing:-.03em;font-weight:600;max-width:22em}
+.story .w{color:var(--label-3);transition:color .35s var(--ease)}
+.story .w.on{color:var(--label)}
+.story .sig{margin-top:28px;font-size:15px;color:var(--label-2);font-weight:400;letter-spacing:-.01em}
+
+/* ---------- Numbers ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat{background:var(--tile);border-radius:var(--r-xl);padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:6px;min-height:200px;justify-content:flex-end}
+.stat .k{font-size:15px;font-weight:600;color:var(--label-2)}
+.stat .v{font-size:clamp(44px,6vw,72px);line-height:1;letter-spacing:-.04em;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .d{font-size:15px;color:var(--label-2);line-height:1.4}
+.stat.feature{grid-column:span 2;background:linear-gradient(135deg,var(--base-a),var(--base-c));color:#fff}
+.stat.feature .k,.stat.feature .d{color:rgb(255 255 255 / .85)}
+@media (max-width:760px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stat{min-height:160px}}
+@media (max-width:480px){.stats{grid-template-columns:minmax(0,1fr)}.stat.feature{grid-column:auto}}
+
+/* ---------- Outlook ---------- */
+.beliefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,6vw,72px) clamp(32px,5vw,64px)}
+.belief{border-top:1px solid var(--sep);padding-top:22px;min-width:0}
+.belief .n{font-size:13px;color:var(--label-3);font-variant-numeric:tabular-nums;letter-spacing:0}
+.belief blockquote{margin:10px 0 0;font-family:var(--font-serif);font-size:clamp(26px,3.2vw,34px);line-height:1.15;letter-spacing:-.015em;font-weight:400}
+.belief p{color:var(--label-2);margin-top:14px;max-width:34em}
+.belief .src{display:inline-flex;align-items:center;min-height:44px;font-size:15px;margin-top:4px;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-family:inherit;letter-spacing:-.01em}
+.belief .src::after{content:" ›"}
+@media (max-width:700px){.beliefs{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Experience (inset grouped list) ---------- */
+.list{background:var(--tile);border-radius:var(--r-xl);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:24px clamp(20px,3vw,32px);position:relative}
+.row + .row::before{content:"";position:absolute;top:0;left:clamp(20px,3vw,32px);right:0;border-top:.5px solid var(--sep)}
+.row h3{font-size:21px;letter-spacing:-.02em}
+.row .org{color:var(--label-2);font-size:17px}
+.row .when{color:var(--label-3);font-size:15px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row p{grid-column:1 / -1;color:var(--label-2);margin-top:8px;max-width:46em}
+.chips{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:0;list-style:none}
+.chip{font-size:13px;padding:5px 12px;border-radius:980px;background:var(--bg-2);color:var(--label);letter-spacing:-.005em}
+.band.alt .chip{background:var(--bg-2)}
+@media (max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.row .when{text-align:left}}
+
+/* ---------- Projects ---------- */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.tile{background:var(--tile);border-radius:var(--r-xl);padding:clamp(24px,3.2vw,40px);min-width:0;display:flex;flex-direction:column;gap:10px}
+.band:not(.alt) .tile{background:var(--bg-2)}
+.tile h3{font-size:clamp(24px,2.8vw,32px);letter-spacing:-.025em;line-height:1.1}
+.tile .kicker{font-size:13px;font-weight:600;color:var(--label-2);text-transform:uppercase;letter-spacing:.06em}
+.tile p{color:var(--label-2)}
+.span-6{grid-column:span 6}.span-3{grid-column:span 3}.span-2{grid-column:span 2}
+@media (max-width:860px){.span-2{grid-column:span 3}}
+@media (max-width:600px){.span-3,.span-2{grid-column:span 6}}
+
+/* cipher lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-top:18px;align-items:start}
+@media (max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600;color:var(--label-2)}
+.field input{
+  font:inherit;font-size:17px;color:var(--label);background:var(--bg);border:1px solid var(--sep);border-radius:var(--r-m);
+  padding:0 14px;min-height:44px;width:100%;letter-spacing:-.01em
+}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dna{
+  font-family:var(--font-mono);font-size:14px;line-height:1.7;letter-spacing:.08em;word-break:break-all;
+  background:var(--bg);border-radius:var(--r-m);padding:14px 16px;max-height:168px;overflow:auto;border:1px solid var(--sep)
+}
+.dna b{font-weight:500}
+.dna .A{color:var(--base-a)}.dna .C{color:var(--base-c)}.dna .G{color:var(--base-g)}.dna .T{color:var(--base-t)}
+.dna .mut{background:var(--danger);color:#fff;border-radius:3px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--label-2);margin-top:10px;font-variant-numeric:tabular-nums}
+.status{margin-top:14px;font-size:15px;display:flex;gap:10px;align-items:flex-start;min-height:44px}
+.status .dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;margin-top:1px}
+.status.ok .dot{background:var(--success)}
+.status.bad .dot{background:var(--danger)}
+.status .out{font-weight:600}
+.status small{display:block;color:var(--label-2);font-size:13px;font-weight:400;margin-top:2px}
+.lab-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn.small{font-size:15px;padding:0 18px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:15px;color:var(--label-2)}
+.steps li b{color:var(--label);font-weight:600;display:block}
+.steps .i{width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--label);font-variant-numeric:tabular-nums}
+.minisun{width:100%;max-width:280px;aspect-ratio:1;display:block;margin:4px auto 18px}
+
+/* ---------- Writing ---------- */
+.essays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.essay{
+  text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;background:var(--tile);border-radius:var(--r-xl);
+  padding:28px;display:flex;flex-direction:column;gap:10px;min-height:260px;min-width:0;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease)
+}
+.essay:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 18px 40px rgb(0 0 0 / .10)}
+.essay .tag{font-size:13px;font-weight:600;color:var(--label-2)}
+.essay h3{font-size:24px;letter-spacing:-.025em;line-height:1.12}
+.essay .sub{color:var(--label-2);font-size:15px}
+.essay .pull{font-family:var(--font-serif);font-size:19px;line-height:1.35;margin-top:auto;padding-top:14px;letter-spacing:-.01em}
+.essay .go{color:var(--accent);font-size:15px}
+.essay .go::after{content:" ›"}
+.essay.wide{grid-column:span 2;background:linear-gradient(160deg,var(--tile),var(--bg-2))}
+.band.alt .essay.wide{background:var(--tile)}
+@media (max-width:900px){.essays{grid-template-columns:repeat(2,minmax(0,1fr))}.essay.wide{grid-column:span 2}}
+@media (max-width:560px){.essays{grid-template-columns:minmax(0,1fr)}.essay.wide{grid-column:auto}}
+
+/* reading sheet */
+dialog.sheet{
+  border:0;padding:0;width:min(760px,100% - 24px);max-height:min(88vh,100% - 24px);border-radius:var(--r-xl);
+  background:var(--bg);color:var(--label);box-shadow:0 30px 80px rgb(0 0 0 / .35);overflow:hidden
+}
+dialog.sheet[open]{display:flex;flex-direction:column;animation:sheet-in .4s var(--ease)}
+dialog.sheet::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@keyframes sheet-in{from{transform:translateY(24px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
+.sheet-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 24px;border-bottom:.5px solid var(--sep);flex:none}
+.sheet-bar span{font-size:13px;color:var(--label-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg-2);color:var(--label);font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none}
+.sheet-body{overflow:auto;padding:clamp(24px,5vw,48px);padding-bottom:56px}
+.sheet-body h2{font-size:clamp(32px,5vw,44px);letter-spacing:-.03em;line-height:1.08}
+.sheet-body .sub{font-size:19px;color:var(--label-2);margin-top:8px}
+.sheet-body .by{font-size:13px;color:var(--label-3);margin-top:16px;padding-bottom:24px;border-bottom:.5px solid var(--sep)}
+.sheet-body article{font-family:var(--font-serif);font-size:19px;line-height:1.6;letter-spacing:-.003em;max-width:36em}
+.sheet-body article p{margin-top:1.05em}
+.sheet-body article h3{font-family:var(--font-sans);font-size:21px;margin-top:1.6em;letter-spacing:-.02em}
+.sheet-body .refs{margin-top:36px;font-size:13px;color:var(--label-2);line-height:1.5}
+.sheet-body .refs h4{font-size:13px;margin:0 0 8px;color:var(--label)}
+.sheet-body .refs p{margin-top:6px;overflow-wrap:anywhere}
+
+/* ---------- Off the clock ---------- */
+.life{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.life .tile h3{font-size:22px}
+.life .glyph{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg);margin-bottom:6px}
+.band:not(.alt) .life .glyph{background:var(--tile)}
+.glyph svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:860px){.life{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.life{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Education ---------- */
+.edu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.edu{grid-template-columns:minmax(0,1fr)}}
+.edu .tile h3{font-size:28px}
+.kv{display:grid;gap:14px;margin-top:8px}
+.kv div{display:flex;flex-direction:column;gap:2px}
+.kv dt{font-size:13px;font-weight:600;color:var(--label-2)}
+.kv dd{margin:0}
+.certs{list-style:none;margin:0;padding:0}
+.certs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:.5px solid var(--sep);font-size:15px}
+.certs li:first-child{border-top:0}
+.certs .when{color:var(--label-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.certs .who{display:block;color:var(--label-2);font-size:13px}
+.chips.loose{margin-top:6px}
+
+/* ---------- Contact ---------- */
+.contact{text-align:center}
+.contact .h-section{font-size:clamp(40px,7vw,80px);letter-spacing:-.04em}
+.contact .lede{margin-inline:auto}
+.mail{
+  display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:32px;
+  font-size:clamp(19px,2.6vw,28px);font-weight:600;letter-spacing:-.02em
+}
+.mail .addr{user-select:all;overflow-wrap:anywhere}
+.copied{font-size:13px;color:var(--success);min-height:20px;margin-top:10px}
+footer{border-top:.5px solid var(--sep);padding-block:22px;font-size:12px;color:var(--label-3)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* motion: transform-only reveals, content is always visible */
+.rise{transition:transform .9s var(--ease)}
+.js .rise.pending{transform:translateY(28px)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js .rise.pending{transform:none}
+}
+@media (prefers-contrast: more){
+  :root{--label-2:#3a3a3c;--label-3:#48484a;--sep:rgb(0 0 0 / .4)}
+}
+</style>
+<style>
+/* project page: same tokens as the rest of the site; the viewer is the one dark object on the page */
+.p-hero{padding-block:clamp(40px,7vw,88px) clamp(28px,4vw,48px)}
+.p-hero .back{display:inline-flex;align-items:center;min-height:44px;font-size:15px;margin-bottom:8px}
+.p-hero .back::before{content:"‹ ";white-space:pre}
+.p-hero h1{font-size:clamp(52px,10vw,112px);line-height:1;letter-spacing:-.045em;font-weight:700}
+.p-hero .tag{font-size:clamp(24px,3.8vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:600;margin-top:12px;
+  background:linear-gradient(90deg,#ff9f0a,#ff7a59 45%,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p-hero .intro{font-size:clamp(18px,2vw,21px);color:var(--label-2);max-width:38em;margin-top:20px;line-height:1.42}
+.p-hero .cta{justify-content:flex-start}
+.stage{position:relative;border-radius:var(--r-xl);overflow:hidden;background:#000;aspect-ratio:16/9;max-width:100%}
+.stage img,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.stage img{object-fit:cover}
+.stage .play{position:absolute;inset:0;width:100%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;
+  padding:0 16px clamp(20px,4vw,40px);background:linear-gradient(180deg,rgb(0 0 0 / 0) 50%,rgb(0 0 0 / .72));color:#fff;font:inherit}
+.stage .play .pill{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px 0 18px;border-radius:980px;background:#0a84ff;color:#fff;font-size:17px;font-weight:600;
+  transition:transform .2s var(--ease)}
+.stage .play:hover .pill{transform:scale(1.04)}
+.stage .play svg{width:18px;height:18px;fill:#fff}
+.stage .play small{font-size:13px;color:rgb(235 235 245 / .7)}
+@media (max-width:640px){.stage{aspect-ratio:3/4}}
+.recs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.recs .seg{display:inline-flex;background:var(--bg-2);border-radius:980px;padding:3px}
+.band.alt .recs .seg{background:var(--tile)}
+.recs .seg button{min-height:38px;padding:0 16px;border:0;border-radius:980px;background:transparent;color:var(--label);font:inherit;font-size:15px;cursor:pointer}
+.recs .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.recs .more{margin-left:auto}
+.cap{font-size:15px;color:var(--label-2);margin-top:12px;max-width:52em}
+.prose{max-width:42em;font-size:19px;line-height:1.55;color:var(--label)}
+.prose p + p{margin-top:1em}
+.prose .dim{color:var(--label-2)}
+.ladder{list-style:none;margin:0;padding:0;background:var(--tile);border-radius:var(--r-xl);overflow:hidden}
+.band:not(.alt) .ladder{background:var(--bg-2)}
+.ladder li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 18px;padding:22px clamp(18px,3vw,30px);position:relative;align-items:start}
+.ladder li + li::before{content:"";position:absolute;top:0;left:clamp(18px,3vw,30px);right:0;border-top:.5px solid var(--sep)}
+.ladder .n{width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.band:not(.alt) .ladder .n{background:var(--tile)}
+.ladder h3{font-size:21px;letter-spacing:-.02em}
+.ladder p{color:var(--label-2);margin-top:4px;max-width:40em}
+.verdict{font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding-top:6px;font-variant-numeric:tabular-nums}
+.verdict i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-style:normal;font-weight:700;flex:none}
+.verdict.ok i{background:var(--success)}
+.verdict.part i{background:#b25000}
+@media (max-width:640px){.ladder li{grid-template-columns:44px minmax(0,1fr)}.verdict{grid-column:2;padding-top:2px}}
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,5vw,60px) clamp(28px,5vw,64px)}
+.points > div{border-top:1px solid var(--sep);padding-top:20px;min-width:0}
+.points h3{font-family:var(--font-serif);font-weight:400;font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.015em}
+.points p{color:var(--label-2);margin-top:12px}
+@media (max-width:700px){.points{grid-template-columns:minmax(0,1fr)}}
+.tbl{overflow-x:auto;background:var(--tile);border-radius:var(--r-l)}
+.band:not(.alt) .tbl{background:var(--bg-2)}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:13px 18px;vertical-align:top}
+th{font-size:13px;color:var(--label-2);font-weight:600}
+tbody tr{border-top:.5px solid var(--sep)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.limits{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:46em}
+.limits li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;color:var(--label)}
+.limits li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--label-3);margin-top:9px;justify-self:center}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.two-col{grid-template-columns:minmax(0,1fr)}}
+.band:not(.alt) .tile .chip{background:var(--tile)}
+.credit{font-size:13px;color:var(--label-3);margin-top:28px;max-width:60em;line-height:1.5}
+</style>
+<style>
+.gmap{display:block;width:100%;height:32px}
+.g-leader,.g-trailer{fill:var(--label-3)}
+.g-header{fill:var(--base-c)}
+.g-exon{fill:var(--label)}
+.g-intron{fill:var(--label-3)}
+.glegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--label-2)}
+.glegend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;background:var(--label)}
+.glegend .k-header::before{background:var(--base-c)}
+.glegend .k-intron::before{background:var(--label-3);height:4px;vertical-align:middle}
+.gseq{font-family:var(--font-mono);font-size:13px;line-height:1.75;letter-spacing:.06em;word-break:break-all;margin:0}
+.gseq b{font-weight:500}
+.gseq .A{color:var(--base-a)}.gseq .C{color:var(--base-c)}.gseq .G{color:var(--base-g)}.gseq .T{color:var(--base-t)}
+.gseq .in{opacity:.45}
+.gfacts{font-size:13px;color:var(--label-2);font-variant-numeric:tabular-nums}
+
+iframe.demo{display:block;width:100%;height:min(900px,86vh);border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--bg)}
+.band.alt .tile .chip{background:var(--bg-2)}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="/">Mihir Mahale</a>
+    <ul>
+      <li><a href="/#outlook">Outlook</a></li>
+      <li><a href="/#work">Work</a></li>
+      <li><a href="/#projects" aria-current="true">Projects</a></li>
+      <li><a href="/#writing">Writing</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+<main>
+<header class="p-hero">
+  <div class="wrap">
+    <a class="back" href="/#projects">All projects</a>
+    <p class="eyebrow">Cryptography · Version 2.2.1 · December 2026</p>
+    <h1>Genome Cipher</h1>
+    <p class="tag" style="background:linear-gradient(90deg,var(--base-a),var(--base-c) 55%,var(--base-g));-webkit-background-clip:text;background-clip:text">Encryption that lives in DNA.</p>
+    <p class="intro">Genome Cipher encrypts text or files with standard cryptography, then writes the result as DNA. The output reads like a real protein-coding gene, with a start codon, exons, spliced-out introns and a poly-A tail. Only the key brings the message back, and it survives point mutations along the way.</p>
+    <div class="cta">
+      <a class="btn" href="#demo">Try it</a>
+      <a class="more" href="https://github.com/MihirM204/genome-cipher" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<section class="band alt" id="demo" aria-labelledby="demo-h" style="padding-block:clamp(40px,6vw,72px)">
+  <div class="wrap">
+    <h2 class="h-section" id="demo-h" style="font-size:clamp(28px,4vw,40px);margin-bottom:8px">The demo.</h2>
+    <p class="cap" style="margin:0 0 20px">It runs entirely in your browser. Nothing you type is sent anywhere. Encode a message, damage it in the mutation lab, then decode it again.</p>
+    <iframe class="demo" src="demo/" title="Genome Cipher demo" loading="lazy"></iframe>
+    <div class="recs"><a class="more" href="demo/" style="margin-left:auto">Open full screen</a></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="modes-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Three ways to write DNA</p>
+      <h2 class="h-section" id="modes-h">One lock, three disguises.</h2>
+    </div>
+    <div class="bento">
+      <article class="tile span-2"><span class="kicker">Gene · default</span><h3>A secret gene.</h3><p>One realistic protein-coding gene: Kozak leader, ATG, exons, spliced-out introns, stop codon and poly-A tail. Works for any size of message, with mutation repair.</p></article>
+      <article class="tile span-2"><span class="kicker">Glow</span><h3>Hidden in a real protein.</h3><p>The message hides in the codon choices of a real protein. The DNA still encodes exactly that protein, EGFP by default. For short secrets, up to 29 bytes in EGFP.</p></article>
+      <article class="tile span-2"><span class="kicker">Pool</span><h3>A storage pool.</h3><p>A set of short, independent DNA fragments using a fountain code. It decodes from any large enough subset, in any order. Built for DNA data-storage experiments.</p></article>
+    </div>
+    <div class="tile" style="margin-top:16px">
+      <span class="kicker">A real example</span>
+      <h3 style="font-size:22px">My name, as a gene.</h3>
+      <p>“Mihir Mahale”, encrypted with a passphrase in gene mode. 1,333 bases · 6 exons · 5 introns · 47% GC. The same message never produces the same sequence twice.</p>
+      <svg class="gmap" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Gene map: a leader, a header, 6 exons separated by 5 introns, and a tail."><rect class="g-leader" x="0.0" y="4" width="8.0" height="24" rx="4"><title>Leader, bases 1–12</title></rect><rect class="g-header" x="9.0" y="4" width="287.1" height="24" rx="4"><title>Header, bases 13–396</title></rect><rect class="g-exon" x="297.1" y="4" width="93.5" height="24" rx="4"><title>Exon, bases 397–522</title></rect><rect class="g-intron" x="391.6" y="13" width="64.3" height="6" rx="3"><title>Intron, bases 523–609</title></rect><rect class="g-exon" x="456.9" y="4" width="84.5" height="24" rx="4"><title>Exon, bases 610–723</title></rect><rect class="g-intron" x="542.4" y="13" width="52.3" height="6" rx="3"><title>Intron, bases 724–794</title></rect><rect class="g-exon" x="595.6" y="4" width="93.5" height="24" rx="4"><title>Exon, bases 795–920</title></rect><rect class="g-intron" x="690.2" y="13" width="59.0" height="6" rx="3"><title>Intron, bases 921–1000</title></rect><rect class="g-exon" x="750.2" y="4" width="30.5" height="24" rx="4"><title>Exon, bases 1001–1042</title></rect><rect class="g-intron" x="781.7" y="13" width="17.8" height="6" rx="3"><title>Intron, bases 1043–1067</title></rect><rect class="g-exon" x="800.5" y="4" width="86.8" height="24" rx="4"><title>Exon, bases 1068–1184</title></rect><rect class="g-intron" x="888.2" y="13" width="56.8" height="6" rx="3"><title>Intron, bases 1185–1261</title></rect><rect class="g-exon" x="946.0" y="4" width="37.3" height="24" rx="4"><title>Exon, bases 1262–1312</title></rect><rect class="g-trailer" x="984.2" y="4" width="14.8" height="24" rx="4"><title>Tail, bases 1313–1333</title></rect></svg>
+      <span class="glegend"><span class="k-header">Header</span><span class="k-exon">Exons (data)</span><span class="k-intron">Introns (decoys)</span></span>
+      <p class="gseq" aria-label="An excerpt of the sequence around the first exon"><b class="A">A</b><b class="A">A</b><b class="G">G</b> <b class="A">A</b><b class="C">C</b><b class="C">C</b> <b class="T">T</b><b class="T">T</b><b class="C">C</b> <b class="T">T</b><b class="C">C</b><b class="C">C</b> <b class="T">T</b><b class="G">G</b><b class="C">C</b> <b class="T">T</b><b class="C">C</b><b class="C">C</b> <b class="G">G</b><b class="A">A</b><b class="A">A</b> <b class="A">A</b><b class="A">A</b><b class="G">G</b> <b class="G">G</b><b class="C">C</b><b class="A">A</b> <b class="A">A</b><b class="A">A</b><b class="G">G</b> <b class="A">A</b><b class="A">A</b><b class="T">T</b> <b class="T">T</b><b class="C">C</b><b class="C">C</b> <b class="C">C</b><b class="A">A</b><b class="G">G</b> <b class="G">G</b><b class="T">T</b><b class="C">C</b> <b class="A">A</b><b class="C">C</b><b class="A">A</b> <b class="A">A</b><b class="C">C</b><b class="A">A</b> <b class="T">T</b><b class="T">T</b><b class="T">T</b> <b class="C">C</b><b class="A">A</b><b class="G">G</b> <b class="G">G</b><b class="T">T</b><b class="T">T</b> <b class="C">C</b><b class="G">G</b><b class="C">C</b> <b class="G">G</b><b class="A">A</b><b class="T">T</b> <b class="A">A</b><b class="C">C</b><b class="C">C</b> <b class="C">C</b><b class="A">A</b><b class="C">C</b> <b class="T">T</b><b class="A">A</b><b class="T">T</b> <b class="C">C</b><b class="C">C</b><b class="A">A</b> <b class="T">T</b><b class="A">A</b><b class="T">T</b> <b class="G">G</b><b class="G">G</b><b class="C">C</b> <b class="G">G</b><b class="T">T</b><b class="A">A</b> <b class="G">G</b><b class="T">T</b><b class="C">C</b> <b class="G">G</b><b class="A">A</b><b class="A">A</b> <b class="A">A</b><b class="T">T</b><b class="A">A</b> <b class="C">C</b><b class="A">A</b><b class="T">T</b> <b class="T">T</b><b class="A">A</b><b class="T">T</b> <b class="C">C</b><b class="A">A</b><b class="G">G</b> <b class="C">C</b><b class="A">A</b><b class="A">A</b> <b class="G">G</b><b class="A">A</b><b class="A">A</b> <b class="C">C</b><b class="A">A</b><b class="T">T</b> <b class="A">A</b><b class="T">T</b><b class="C">C</b> <b class="C">C</b><b class="A">A</b><b class="A">A</b> <b class="T">T</b><b class="A">A</b><b class="C">C</b> <b class="A">A</b><b class="G">G</b><b class="C">C</b> <b class="C">C</b><b class="A">A</b><b class="G">G</b> <b class="A">A</b><b class="G">G</b><b class="T">T</b> <b class="T">T</b><b class="A">A</b><b class="T">T</b> <b class="G">G</b><b class="A">A</b><b class="A">A</b> <b class="T">T</b><b class="G">G</b><b class="C">C</b> <b class="A">A</b><b class="A">A</b><b class="T">T</b> <b class="G">G</b><b class="A">A</b><b class="T">T</b> <b class="C">C</b><b class="A">A</b><b class="C">C</b> <b class="A">A</b><b class="C">C</b><b class="T">T</b> <b class="A">A</b><b class="C">C</b><b class="C">C</b> <b class="T">T</b><b class="A">A</b><b class="C">C</b> <b class="A">A</b><b class="A">A</b><b class="C">C</b> <b class="A">A</b><b class="T">T</b><b class="A">A</b> <b class="G in">G</b><b class="T in">T</b><b class="A in">A</b> <b class="A in">A</b><b class="G in">G</b><b class="T in">T</b> </p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="keys-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What you can do with it</p>
+      <h2 class="h-section" id="keys-h">Passphrases, public keys and quorums.</h2>
+    </div>
+    <div class="points">
+      <div><h3>Lock it with a passphrase.</h3><p>scrypt stretches the passphrase, so every guess costs an attacker 128 MB of memory.</p></div>
+      <div><h3>Encrypt it to public keys.</h3><p>Up to 32 recipients, each with their own X25519 key. Decoy entries hide the exact count.</p></div>
+      <div><h3>Split it into a quorum.</h3><p>Any k of n people can open the message together. Fewer than k learn nothing.</p></div>
+      <div><h3>Sign it and date it.</h3><p>An Ed25519 signature shows recipients who sent it. An expiry date tells decoders when to refuse it.</p></div>
+      <div><h3>Compare keys by picture.</h3><p>Every public key folds into its own shape, so two people can check a key at a glance.</p></div>
+      <div><h3>Use it anywhere.</h3><p>A command line, a JavaScript library for Node and browsers, and a Python port. A sequence made in one language decodes in the other.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="layers-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2 class="h-section" id="layers-h">Every layer has a job.</h2>
+      <p class="lede" style="max-width:34em">The message is compressed, framed, signed and padded, then encrypted with AES-256-GCM. Only then does it become DNA.</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Layer</th><th>What it does</th><th>The biology behind it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AES-256-GCM</strong></td><td>Encrypts and authenticates everything. This is the actual lock.</td><td><span style="color:var(--label-3)">None. Plain cryptography.</span></td></tr>
+          <tr><td><strong>scrypt or X25519</strong></td><td>Memory-hard passphrase stretching (128 MB per guess), or public-key encryption to up to 32 recipients, with decoys that hide the exact count.</td><td><span style="color:var(--label-3)">None. Plain cryptography.</span></td></tr>
+          <tr><td><strong>Ed25519 signatures</strong></td><td>Prove who sent a message. Keys have DNA fingerprints like TCACAA-CAGAGG-TCCAAT-TGTTCT.</td><td><span style="color:var(--label-3)">None. Plain cryptography.</span></td></tr>
+          <tr><td><strong>Reed-Solomon</strong></td><td>Repairs damaged bytes.</td><td>DNA mismatch repair</td></tr>
+          <tr><td><strong>Synonymous codons</strong></td><td>Random codon choice, so silent mutations change nothing.</td><td>The degenerate genetic code</td></tr>
+          <tr><td><strong>Keyed alphabet and layout</strong></td><td>Your key decides which amino acids carry data and where the introns go.</td><td>A private genetic code; RNA splicing</td></tr>
+          <tr><td><strong>Fountain code</strong></td><td>Any large enough subset of fragments rebuilds the data.</td><td><span style="color:var(--label-3)">None. Plain cryptography.</span></td></tr>
+          <tr><td><strong>Read consensus</strong></td><td>Groups noisy copies of a fragment and votes, column by column.</td><td>How sequencing pipelines call bases</td></tr>
+          <tr><td><strong>Quorum</strong></td><td>Shamir secret sharing: any k of n share-holders can open a message, fewer learn nothing, and bad shares are spotted and outvoted.</td><td>Quorum sensing in bacteria</td></tr>
+          <tr><td><strong>Key pictures</strong></td><td>Each public key folds into its own self-avoiding chain, for comparing keys at a glance.</td><td>Lock-and-key recognition by shape</td></tr>
+          <tr><td><strong>Expiry dates</strong></td><td>A signed “use by” date that decoders enforce by default.</td><td>Apoptosis</td></tr>
+          <tr><td><strong>Case watermark</strong></td><td>An optional public tag in upper and lower case.</td><td>Methylation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="sec-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Security, honestly</p>
+      <h2 class="h-section" id="sec-h">The biology is camouflage, not secrecy.</h2>
+      <p class="lede" style="max-width:34em">All the security comes from AES-256-GCM and your passphrase or private key. The DNA layers add disguise and damage tolerance.</p>
+    </div>
+    <ul class="limits">
+      <li>This project hasn’t had an independent security audit. For high-stakes secrets, use a well-reviewed tool such as age.</li>
+      <li>Anyone who knows the format can recognise a Genome Cipher gene and read its public header. They can’t read the message or change it undetected.</li>
+      <li>scrypt makes every guess slow, but it can’t save a weak passphrase. Use a long, random one, or use public keys.</li>
+      <li>Glow mode can be told apart from a natural gene by statistical analysis, because codons are chosen uniformly.</li>
+      <li>Gene and glow modes repair substitutions, not insertions or deletions. Pool mode handles both.</li>
+      <li>Expiry dates are advisory. Someone holding the key and using modified software can still read an expired message.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="test-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Testing</p>
+      <h2 class="h-section" id="test-h">Built to be broken on purpose.</h2>
+    </div>
+    <div class="stats">
+      <div class="stat feature"><span class="k">JavaScript test suite</span><span class="v">81</span><span class="d">tests: round trips, wrong keys, tampering, mutation repair, fuzzing and published test vectors.</span></div>
+      <div class="stat" style="background:var(--bg-2)"><span class="k">Implementations</span><span class="v">2</span><span class="d">JavaScript and Python, checked against each other in both directions.</span></div>
+      <div class="stat" style="background:var(--bg-2)"><span class="k">Fuzzer run</span><span class="v">2,408</span><span class="d">evolved inputs over 120 generations, with no crashes.</span></div>
+    </div>
+    <div class="two-col" style="margin-top:16px">
+      <div class="tile"><span class="kicker">Evolutionary fuzzer</span><p>A population of inputs mutates and recombines, and code coverage decides which survive and breed. Anything that crashes the decoder or runs too long is saved. The idea comes from Michael Conrad’s EVOLVE, described in Janine Benyus’s <em>Biomimicry</em>.</p></div>
+      <div class="tile"><span class="kicker">What 2.2.1 fixed</span><p>A re-verification pass found five issues, including signatures that didn’t cover the signer’s encryption key and a decode path that skipped the expiry check. Each is fixed and has a regression test.</p></div>
+    </div>
+    <h3 style="font-size:21px;letter-spacing:-.02em;margin:40px 0 14px">How well pool mode recovers data</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Simulated conditions</th><th>Large pool</th><th>Small pool</th></tr></thead>
+        <tbody>
+          <tr><td>5× coverage, 0.5% substitutions, 0.05% insertions and deletions, 2% of fragments lost</td><td class="num">20 of 20</td><td class="num">40 of 40</td></tr>
+          <tr><td>3× coverage, 1% substitutions, 0.2% insertions, 0.2% deletions, 10% lost</td><td class="num">20 of 20</td><td class="num">39 of 40</td></tr>
+          <tr><td>8× coverage, 3% substitutions, 1% insertions, 1% deletions (nanopore-like)</td><td class="num">20 of 20</td><td class="num">40 of 40</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">These come from the built-in sequencing simulator, not from a lab. “Large” is a 720-byte incompressible message; “small” is a short message that compresses to 5 chunks.</p>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="detail-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">In detail</p>
+      <h2 class="h-section" id="detail-h">Under the hood.</h2>
+    </div>
+    <div class="two-col">
+      <div class="tile">
+        <span class="kicker">Stack</span>
+        <ul class="chips loose">
+          <li class="chip">JavaScript</li><li class="chip">Python</li><li class="chip">Web Crypto API</li><li class="chip">AES-256-GCM</li><li class="chip">X25519</li><li class="chip">Ed25519</li><li class="chip">scrypt</li><li class="chip">Reed-Solomon</li><li class="chip">Fountain codes</li><li class="chip">Shamir secret sharing</li>
+        </ul>
+        <p style="margin-top:10px">One small dependency, @noble/hashes, for scrypt. The byte-level format is written up in a public spec, and the licence is MIT.</p>
+      </div>
+      <div class="tile">
+        <span class="kicker">Where it started</span>
+        <p>Genome Cipher began as a small biomimetic text encoder: a keyed substitution, codon packing and a sunflower-style golden-angle shuffle. Version 2 keeps the biology and puts standard, widely reviewed cryptography underneath it. The first version is still in the repository.</p>
+      </div>
+    </div>
+    <div class="cta" style="justify-content:flex-start;margin-top:32px">
+      <a class="btn" href="https://github.com/MihirM204/genome-cipher" target="_blank" rel="noopener">View the code on GitHub</a>
+      <a class="more" href="https://github.com/MihirM204/genome-cipher/blob/main/SPEC.md" target="_blank" rel="noopener">Read the spec</a>
+      <a class="more" href="https://github.com/MihirM204/genome-cipher/blob/main/SECURITY.md" target="_blank" rel="noopener">Security notes</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mihir Mahale</span>
+    <span><a href="/">mihirmahale.com</a> · <a href="https://www.linkedin.com/in/mihir-mahale" rel="me noopener" target="_blank">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>
