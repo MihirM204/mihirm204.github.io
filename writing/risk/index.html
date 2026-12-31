@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
-<title>Risk, Responsibility, and Collapse: The Big Dig and the I-35W bridge disasters · Mihir Mahale</title>
-<meta name="description" content="The textbook defines risk as “the product of the probability of a harm and the magnitude of harm” (Harris et al. 121). In this essay we will look into…">
+<title>Risk, Responsibility, and Collapse · Mihir Mahale</title>
+<meta name="description" content="What the Big Dig ceiling collapse and the I-35W bridge failure teach engineers about risk, honest communication and moral responsibility.">
 <meta name="author" content="Mihir Mahale">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://mihirmahale.com/writing/risk/">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Mihir Mahale">
 <meta property="og:title" content="Risk, Responsibility, and Collapse: The Big Dig and the I-35W bridge disasters · Mihir Mahale">
-<meta property="og:description" content="The textbook defines risk as “the product of the probability of a harm and the magnitude of harm” (Harris et al. 121). In this essay we will look into…">
+<meta property="og:description" content="What the Big Dig ceiling collapse and the I-35W bridge failure teach engineers about risk, honest communication and moral responsibility.">
 <meta property="og:url" content="https://mihirmahale.com/writing/risk/">
 <meta property="og:image" content="https://mihirmahale.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -24,13 +24,14 @@
 <meta property="og:image:alt" content="Mihir Mahale. Builds the machine. Asks what it’s for.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Risk, Responsibility, and Collapse: The Big Dig and the I-35W bridge disasters · Mihir Mahale">
-<meta name="twitter:description" content="The textbook defines risk as “the product of the probability of a harm and the magnitude of harm” (Harris et al. 121). In this essay we will look into…">
+<meta name="twitter:description" content="What the Big Dig ceiling collapse and the I-35W bridge failure teach engineers about risk, honest communication and moral responsibility.">
 <meta name="twitter:image" content="https://mihirmahale.com/og-image.png">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Mihir Mahale", "url": "https://mihirmahale.com/", "image": "https://mihirmahale.com/og-image.png", "email": "mailto:mihirm.official@gmail.com", "description": "Computer science student with a minor in philosophy at Syracuse University, writing about trustworthy AI, ethics and design.", "affiliation": {"@type": "CollegeOrUniversity", "name": "Syracuse University"}, "homeLocation": {"@type": "Place", "name": "Mumbai, India"}, "knowsLanguage": ["English", "Hindi", "Marathi"], "knowsAbout": ["Computer Science", "Artificial Intelligence", "Machine Learning", "Natural Language Processing", "Human-Computer Interaction", "Accessibility", "Technology Ethics", "Philosophy", "Cryptography"], "sameAs": ["https://www.linkedin.com/in/mihir-mahale", "https://github.com/mihirm204"]}, {"@context": "https://schema.org", "@type": "Article", "headline": "Risk, Responsibility, and Collapse: The Big Dig and the I-35W bridge disasters", "description": "The textbook defines risk as “the product of the probability of a harm and the magnitude of harm” (Harris et al. 121). In this essay we will look into…", "author": {"@type": "Person", "name": "Mihir Mahale", "url": "https://mihirmahale.com/"}, "mainEntityOfPage": "https://mihirmahale.com/writing/risk/", "image": "https://mihirmahale.com/og-image.png", "inLanguage": "en", "datePublished": "2025-10-22"}]</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=JetBrains+Mono:wght@500&display=swap">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Mihir Mahale", "url": "https://mihirmahale.com/", "image": "https://mihirmahale.com/og-image.png", "email": "mailto:mihirm.official@gmail.com", "description": "Computer science graduate of Syracuse University with a minor in philosophy, building and writing about trustworthy AI, ethics and design.", "alumniOf": {"@type": "CollegeOrUniversity", "name": "Syracuse University"}, "homeLocation": {"@type": "Place", "name": "Mumbai, India"}, "knowsLanguage": ["English", "Hindi", "Marathi"], "knowsAbout": ["Computer Science", "Artificial Intelligence", "Machine Learning", "Natural Language Processing", "Human-Computer Interaction", "Accessibility", "Technology Ethics", "Philosophy", "Computational Neuroscience", "Cryptography"], "sameAs": ["https://www.linkedin.com/in/mihir-mahale", "https://github.com/MihirM204"]}, {"@context": "https://schema.org", "@type": "Article", "headline": "Risk, Responsibility, and Collapse: The Big Dig and the I-35W bridge disasters", "description": "What the Big Dig ceiling collapse and the I-35W bridge failure teach engineers about risk, honest communication and moral responsibility.", "author": {"@type": "Person", "name": "Mihir Mahale", "url": "https://mihirmahale.com/"}, "mainEntityOfPage": "https://mihirmahale.com/writing/risk/", "image": "https://mihirmahale.com/og-image.png", "inLanguage": "en", "datePublished": "2025-10-22"}]</script>
 <style>
+/* Fonts are served from this site (see /fonts/LICENSES.txt). Apple devices use their system fonts first. */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin-var.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/newsreader-latin-opsz-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/jetbrains-mono-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Layout: Apple product-page rhythm. Alternating full-bleed bands (white / system gray), one centred
    readable column (980px), big tight headlines, rounded tiles only where an object needs to stand apart.
    Glass is reserved for the floating nav. */
@@ -40,9 +41,10 @@
   --tile:#ffffff;
   --label:#1d1d1f;
   --label-2:#6e6e73;
-  --label-3:#86868b;
+  --label-3:#6e6e73;
   --sep:rgb(0 0 0 / .10);
-  --accent:#0071e3;
+  --accent:#0066cc;
+  --accent-fill:#0071e3;
   --accent-ink:#ffffff;
   --success:#1f8f3a;
   --danger:#d70015;
@@ -141,7 +143,7 @@ p{margin:0}
 .cta{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;align-items:center;margin-top:30px}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:980px;
-  background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:500;border:0;cursor:pointer;font-family:inherit;letter-spacing:-.01em;
+  background:var(--accent-fill);color:var(--accent-ink);font-size:17px;font-weight:500;border:0;cursor:pointer;font-family:inherit;letter-spacing:-.01em;
   transition:transform .2s var(--ease),filter .2s var(--ease)
 }
 .btn:hover{text-decoration:none;filter:brightness(1.08)}
@@ -174,7 +176,7 @@ p{margin:0}
 .belief blockquote{margin:10px 0 0;font-family:var(--font-serif);font-size:clamp(26px,3.2vw,34px);line-height:1.15;letter-spacing:-.015em;font-weight:400}
 .belief p{color:var(--label-2);margin-top:14px;max-width:34em}
 .belief .src{display:inline-flex;align-items:center;min-height:44px;font-size:15px;margin-top:4px;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-family:inherit;letter-spacing:-.01em}
-.belief .src::after{content:" ›"}
+.belief a.src::after{content:" ›"}
 @media (max-width:700px){.beliefs{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Experience (inset grouped list) ---------- */
@@ -322,6 +324,35 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 @media (prefers-contrast: more){
   :root{--label-2:#3a3a3c;--label-3:#48484a;--sep:rgb(0 0 0 / .4)}
 }
+
+/* ---------- Audit fixes, December 2026 ---------- */
+/* skip link: first tab stop on every page */
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--bg);color:var(--accent);padding:12px 18px;border-radius:12px;
+  box-shadow:0 6px 24px rgb(0 0 0 / .25);font-size:15px;font-weight:600}
+.skip:focus{top:calc(env(safe-area-inset-top,0px) + 8px)}
+/* links that sit inside a line of text are underlined, not told apart by colour alone */
+footer a,.by a,.credit a,.sheet-bar a,.refs a{text-decoration:underline;text-underline-offset:2px}
+.refs a{overflow-wrap:anywhere;padding-block:5px}
+.sheet-body .refs p{margin-top:10px}
+/* 44px touch targets for small inline links (inline padding grows the hit area, not the line) */
+footer a,.by a,.credit a{padding-block:16px}
+.mail .addr{padding-block:8px}
+.nav .brand{display:flex;align-items:center;min-height:44px}
+footer .wrap{align-items:center}
+/* phone nav: the list scrolls sideways, and a fade shows which side has more */
+.nav ul.more-right{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.nav ul.more-left{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+.nav ul.more-left.more-right{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+@media (max-width:600px){.nav .wrap{gap:10px;padding-right:0}.nav ul{padding-right:16px}.nav li a{padding-inline:9px}}
+/* heading levels: essay pages use h2 inside the article, the reader sheet uses h3 */
+.sheet-body article h2{font-family:var(--font-sans);font-size:21px;line-height:inherit;margin-top:1.6em;letter-spacing:-.02em}
+.sheet-body .refs h2,.sheet-body .refs h3{font-size:13px;line-height:inherit;margin:0 0 8px;color:var(--label);font-weight:700;letter-spacing:inherit}
+/* the page behind the essay reader stays put */
+html:has(dialog.sheet[open]){overflow:hidden}
+/* without JavaScript the hero canvas would be an empty box */
+html:not(.js) .sunflower,html:not(.js) .hero .caption{display:none}
+/* <picture> wrappers must not change the layout of the image inside */
+.brainsim picture,.stage picture{display:contents}
 </style>
 <style>
 .reader{padding-block:clamp(40px,7vw,80px) clamp(56px,8vw,96px)}
@@ -337,6 +368,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
     <a class="brand" href="/">Mihir Mahale</a>
@@ -345,11 +377,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <li><a href="/#work">Work</a></li>
       <li><a href="/#projects">Projects</a></li>
       <li><a href="/#writing" aria-current="true">Writing</a></li>
+      <li><a href="/#education">Education</a></li>
+      <li><a href="/#life">Life</a></li>
       <li><a href="/#contact">Contact</a></li>
     </ul>
   </div>
 </nav>
-<main class="reader">
+<main id="main" class="reader">
   <div class="wrap">
     <a class="back" href="/#writing">All writing</a>
     <div class="sheet-body">
@@ -358,7 +392,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <p class="sub">The Big Dig and the I-35W bridge disasters</p>
       <p class="by">By <a href="/">Mihir Mahale</a> · October 2025</p>
       <article><p>The textbook defines risk as “the product of the probability of a harm and the magnitude of harm” (Harris et al. 121). In this essay we will look into The Big Dig ceiling collapse in Boston and the I-35W bridge collapse in Minneapolis as examples of what happens when engineers and inspectors fail to critically evaluate risk, test materials adequately, and question unsafe assumptions.</p><p>Chapter 6 of the textbook depicts how engineers traditionally think of harm in quantifiable terms — “loss of life, personal injury or illness, and damage to property or the environment” (Harris et al. 124). But the chapter later broadens this idea using the “capabilities approach,” which argues that risk should also be evaluated by how it affects people’s basic ability to live the life they value (Harris et al. 151–152). When an engineer misjudges risk, they are not simply violating a code. They are restricting someone’s ability to move safely through their world.</p><p>According to the book, risk is managed in design by using “rules proven to produce designs consistent with accepted engineering practice” (Harris et al. 124). These codes usually require redundancy and visible failure warnings. This is so that if one part fails, others still hold. The Silver Bridge collapse in 1967 killed 46 people. This led to “more stringent bridge inspection and maintenance requirements” (Harris et al. 124). Yet, the fact that such tragedies continue decades later shows how slowly lessons are learned sometimes. Risk management is not a one-time calculation. It is an ongoing moral obligation.</p><p>The text also shows how engineers and the public perceive risk differently. The public does not view risk “simply in terms of expected deaths or injury” but also considers “whether the harm is unacceptably severe, whether a risk is assumed with free and informed consent, or whether the risk is imposed justly” (Harris et al. 152). This shows that engineers should not only perform technical analysis but also communicate risk openly. Silence or overconfidence can be as dangerous as design flaws.</p><p>The Big Dig Collapse is a direct example of poor communication of risk and sub-par verification of design. On July 10, 2006, a ceiling panel in Boston’s I-90 connector tunnel fell, which killed one person and injured another. The panel, weighing 26 tons, was held by epoxy bolts that gradually pulled out of the concrete. Investigators later found that the epoxy used was inappropriate for “long-term tensile-loads” and that contractors and inspectors “had failed to properly test the material or consider creep under long-term load conditions” (Harris et al. 211). The National Transportation Safety Board concluded that the failure was a result of systemic failure to assess risk and to verify the long-term performance of critical materials (Harris et al. 211). The engineers should have insisted on long-term load testing. They should have questioned whether the epoxy was suitable for permanent use. Instead, short-term success became an excuse for complacency. A critical attitude toward new materials might have prevented the tragedy.</p><p>When the bridge’s important structures have serious deterioration, they require maintenance more frequently. This is when the bridge is referred to as “structurally deficient.” It is important to note that this does not mean that the bridge is unsafe to use at that instance (Harris et al. 212). However, that category should trigger immediate engineering analysis, not bureaucratic delay. As Chapter 6 argues, acceptable risk is not about numbers alone — it is about protecting “the capabilities of people to live the kind of life they value” (Harris et al. 152). When public infrastructure carries daily commuters, the threshold for acceptable risk should be nearly zero.</p><p>The I-35W Bridge Collapse in Minneapolis, on August 1, 2007, tells a similar story. The bridge had been rated as structurally deficient with a rating of 4 out of 9 (Harris et al. 212). The failure was traced to undersized gusset plates. These plates were never re-evaluated when the bridge was resurfaced and retrofitted. Inspectors focused mainly on corrosion and cracks but had no procedures for checking design errors in original plans (Harris et al. 212). If the inspection team conducted a more holistic and thorough review, they might have been able to find out the true concern that came from design limitations.</p><p>Both the Big Dig and I-35W disasters convey the lesson that risk assessment must be continuous, evidence-based, and ethically founded. Inspections should include design verifications and not just condition surveys. Engineers must have the freedom and responsibility to question prior work and insist on long-term condition testing. And most importantly communication between everyone must be truthful and transparent. The collapses in Boston and Minneapolis are not only engineering failures but failures of moral thought.</p></article>
-      <div class="refs"><h4>References</h4><p>Harris, Charles E., Jr., Michael S. Pritchard, Michael J. Rabins, Patrick W. R. Martin, and James A. Eggleson. Engineering Ethics: Concepts and Cases. 6th ed., Cengage Learning, 2019.</p></div>
+      <div class="refs"><h2>References</h2><p>Harris, Charles E., Jr., Michael S. Pritchard, Michael J. Rabins, Patrick W. R. Martin, and James A. Eggleson. Engineering Ethics: Concepts and Cases. 6th ed., Cengage Learning, 2019.</p></div>
     </div>
     <section class="more-reading" aria-labelledby="more-h">
       <h2 id="more-h">More writing</h2>
@@ -368,9 +402,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </main>
 <footer>
   <div class="wrap">
-    <span>© 2026 Mihir Mahale</span>
+    <span>© <span data-year>2026</span> Mihir Mahale</span>
     <span><a href="/">mihirmahale.com</a> · <a href="https://www.linkedin.com/in/mihir-mahale" rel="me noopener" target="_blank">LinkedIn</a></span>
   </div>
 </footer>
+<script>
+(function(){
+  var d=document,y=d.querySelectorAll('[data-year]'),i;
+  for(i=0;i<y.length;i++)y[i].textContent=new Date().getFullYear();
+  var ul=d.querySelector('.nav ul');if(!ul)return;
+  function edge(){var l=ul.scrollLeft,m=ul.scrollWidth-ul.clientWidth;ul.classList.toggle('more-left',l>4);ul.classList.toggle('more-right',l<m-4);}
+  var c=ul.querySelector('[aria-current]');
+  if(c)ul.scrollLeft=c.offsetLeft-ul.offsetLeft-(ul.clientWidth-c.offsetWidth)/2;
+  ul.addEventListener('scroll',edge,{passive:true});window.addEventListener('resize',edge);edge();
+})();
+</script>
 </body>
 </html>
